@@ -1,7 +1,7 @@
 # Story
 
 ## Phase 1: Foundation
-- [ ] 1.1. Plugin loads in Orca with an empty panel
+- [x] 1.1. Plugin loads in Orca with an empty panel
 - [ ] 1.2. Local checks run with one command
 
 ## Phase 2: Send a request and read the response

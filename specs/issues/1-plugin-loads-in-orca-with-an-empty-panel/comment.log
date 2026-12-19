@@ -1,0 +1,56 @@
+# Review: feature/hung-#1-plugin-loads-in-orca-with-an-empty-panel vs main (merge-base 732b7a2)
+
+Summary: 0 MUST / 1 SHOULD / 1 NIT. 0 assumption-based. 2 pending confirmation. 2 in "Spec to review". 3 moved to "Out of scope / no change needed". Findings per source: review-branch 5, code-review 0 (4 low-confidence nits dropped by the source), spec-review 11.
+
+Notes:
+- All branch changes were staged, not committed, so review-branch and code-review ran in the task worktree and could see specs/.
+- `gh issue view 1 --comments` returned nothing; no PR exists yet. No leader decisions from GitHub were used.
+
+## Fix list
+
+### 1. SHOULD — Optional manifest and panel fields the spec did not ask for
+- **Source:** `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** orca-plugin.json:7 (`description`), orca-plugin.json:18 (`icon: "globe"`); src/panel.tsx:5 (`defaultValue="request"`)
+- **Problem:** These values are not in the spec. `orca plugin validate` shows `name`, `version` and panel `title` are required, but `description` and `icon` are optional.
+- **Fix:** Do not fix in this PR: the values are harmless and later tasks need a panel icon and a default tab anyway. Reply for the reviewer: "Optional fields chosen to make the panel usable; `name`, `version` and `title` are required by the manifest validator."
+
+### 2. NIT — Worker entry has an empty body and an unused parameter
+- **Source:** `review-branch`, `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/worker.ts:3
+- **Problem:** `activate(_orca: OrcaWorkerApi): void {}` does nothing; the spec only asks for a `.ts` worker entry, so this is the minimum.
+- **Fix:** Keep as is; the `_` prefix marks the unused parameter and #3 fills the body. Optional: drop the parameter (`export default function activate(): void {}`, sketch, not compiled).
+
+## Pending confirmation
+
+### P1. Real load in Orca 1.4.248 and placement in the right sidebar not tested
+- **Source:** `spec-review`, `review-branch`
+- **File:** orca-plugin.json:8-10 (`engines.orca >=1.4.248`)
+- **Question:** Owner runs the plugin in a real Orca (current 1.4.314, and 1.4.248 if the floor must be proven) and confirms the panel shows four tabs with empty states and no errors. Static checks only cover 1.4.314 typings.
+- **If "no":** lower-risk fix is to raise `engines.orca` to the oldest version actually tested.
+
+### P2. `orca plugin shot --width 360` not taken
+- **Source:** `spec-review`
+- **File:** not in diff (checklist item)
+- **Question:** The shot needs the plugin dev-loaded with the owner's `--approve` for a trusted-worker plugin; owner approves and takes the shot.
+- **If "no":** no code change; the checklist item stays open.
+
+## Spec to review
+
+### S1. `src/protocol.ts` declares an empty `PluginRequests` that nothing imports
+- **Source:** `review-branch`, `spec-review`
+- **File:** src/protocol.ts:1-5
+- **Spec:** "`src/protocol.ts` declaring the `PluginRequests` type shared by panel and worker"
+- **Question:** The spec chose to add the shared contract now; the code shows an empty augmentation picked up only through `tsconfig` `include: ["src"]`. Does adding it before #3 still hold?
+
+### S2. Empty-state wording differs from the design's Idle state
+- **Source:** `spec-review`
+- **File:** src/panel.tsx:7,10,13,16
+- **Spec:** "each showing an empty state" (issue spec); design.md:44 "Idle: `EmptyState` \"No response yet\"."
+- **Question:** The spec chose a generic empty state per tab; the code shows "No request yet" / "No collections yet" / "No history yet" / "No environments yet", while design's Idle text belongs to the response area that #3 adds. Does per-tab wording still hold?
+
+## Out of scope / no change needed
+- tsconfig.json:2 — extends git-ignored `.orca/types/tsconfig.json`, so a fresh clone needs `orca plugin types .` before `tsc`. Source: review-branch, spec-review. Classification: no change needed; `orca plugin types --help` documents exactly this `extends` path, and the one-command check script is out of scope here ("The one-command check script and test server helper (#2)").
+- orca-plugin.json:5-6,19 — `name`, `version`, panel `title` not in spec. Source: spec-review. Classification: no change needed; `orca plugin validate` reports them as required.
+- orca-plugin.json:14-23 — no explicit right-sidebar field. Source: spec-review. Classification: no change needed; `orca plugin --help` says `open` shows "a plugin's panel in Orca's right sidebar", so panels go there by default.
