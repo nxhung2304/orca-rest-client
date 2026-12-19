@@ -4,7 +4,7 @@
 
 # Testcases: #1 Plugin loads in Orca with an empty panel
 
-Status: case 3 passed. Case 2 passed, the PNG is not attached to the PR yet. Case 1 is partial, the owner has not clicked the other three tabs yet.
+Status: case 3 passed. Case 2 passed, the PNG is not attached to the PR yet. Case 1 passed.
 
 ## Already passing (automated, 1.4.314 typings)
 
@@ -50,7 +50,7 @@ Expected: exit code 0.
 3. Run [Read the logs](#read-the-logs).
    Expected: no error lines.
 
-Result 2026-12-19 on commit 66dacec: partial. `dev load` reported already approved, `open` showed the panel, `logs` printed no lines, and the shot showed the four tabs and "No request yet". Not yet checked: clicking Collections, History and Env.
+Result 2026-12-19 on commit 66dacec: passed. `dev load` reported already approved, `open` showed the panel, `logs` printed no lines, and the shot showed the four tabs and "No request yet". The owner clicked Collections, History and Env and saw their empty states.
 
 ### 2. 360 px screenshot
 

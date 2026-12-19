@@ -4,7 +4,7 @@
 
 # Testcases: #1 (bản tiếng Việt, tóm tắt)
 
-Trạng thái: case 3 đạt. Case 2 đạt, ảnh chưa đính vào PR. Case 1 đạt một phần, chưa bấm 3 tab còn lại.
+Trạng thái: case 3 đạt. Case 2 đạt, ảnh chưa đính vào PR. Case 1 đạt.
 
 - Đã pass tự động: `orca plugin check .`, `orca plugin validate .`, `tsc --noEmit` (typings 1.4.314).
 - Cần làm thủ công vì cần Orca thật và chủ repo duyệt plugin (trusted). Không có debug trigger phù hợp.
