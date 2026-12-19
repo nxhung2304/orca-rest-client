@@ -9,6 +9,7 @@ readonly BACKUP_ROOT="$LEGACY_ROOT/backups"
 readonly LEGACY_APP_DIR="$LEGACY_ROOT/Orca-$LEGACY_ORCA_VERSION"
 readonly LEGACY_APP="$LEGACY_APP_DIR/Orca.app"
 readonly RELEASE_ZIP="Orca-$LEGACY_ORCA_VERSION-arm64-mac.zip"
+readonly SOCKET_FILE_PATTERN="*.sock"
 
 fail() {
   echo "orca-legacy: $1" >&2
@@ -39,9 +40,9 @@ backup_data() {
   local backup_dir
   backup_dir="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$backup_dir"
-  rsync -a "$ORCA_DATA_DIR/" "$backup_dir/"
+  rsync -a --exclude="$SOCKET_FILE_PATTERN" "$ORCA_DATA_DIR/" "$backup_dir/"
   local pending_changes
-  pending_changes="$(rsync -a --dry-run --itemize-changes --delete "$ORCA_DATA_DIR/" "$backup_dir/")"
+  pending_changes="$(rsync -a --exclude="$SOCKET_FILE_PATTERN" --dry-run --itemize-changes --delete "$ORCA_DATA_DIR/" "$backup_dir/")"
   [[ -z "$pending_changes" ]] || fail "backup differs from the data folder: $backup_dir"
   require_valid_backup "$backup_dir"
   echo "backup saved: $backup_dir ($(du -sh "$backup_dir" | cut -f1))"
@@ -76,7 +77,7 @@ restore_data() {
   local backup_dir
   backup_dir="$(latest_backup_dir)"
   require_valid_backup "$backup_dir"
-  rsync -a --delete "$backup_dir/" "$ORCA_DATA_DIR/"
+  rsync -a --exclude="$SOCKET_FILE_PATTERN" --delete "$backup_dir/" "$ORCA_DATA_DIR/"
   echo "restored $ORCA_DATA_DIR from $backup_dir"
 }
 

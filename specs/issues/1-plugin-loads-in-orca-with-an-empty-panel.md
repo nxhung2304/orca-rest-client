@@ -1,6 +1,7 @@
 ## **Status:**
 - Review: Approved
-- PR: Todo
+- PR: Merged ([#21](https://github.com/nxhung2304/orca-rest-client/pull/21))
+- Plan: Done
 
 ## Metadata
 - **Title:** Plugin loads in Orca with an empty panel
