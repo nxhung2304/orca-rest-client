@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Edit query params synced with the URL
 - **Phase:** Phase 3: Build the request
-- **Depends on:** 2.1
+- **Depends on:** #3
 - **GitHub Issue:** #6
 
 ---
@@ -50,4 +50,4 @@ Query rows and the URL stay in sync both ways.
 ---
 
 ## Notes
-- Encoding must leave `{{var}}` placeholders intact, or substitution in 4.2 breaks
+- Encoding must leave `{{var}}` placeholders intact, or substitution in #12 breaks

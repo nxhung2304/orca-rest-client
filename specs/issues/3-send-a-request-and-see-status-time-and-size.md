@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Send a request and see status, time and size
 - **Phase:** Phase 2: Send a request and read the response
-- **Depends on:** 1.2
+- **Depends on:** #2
 - **GitHub Issue:** #3
 
 ---
@@ -39,7 +39,7 @@ Network failures show a clear error and the panel stays usable.
 - [ ] Panel URL row per design (method `Select`, URL `Input` filling the row, Send at the right edge)
 - [ ] Response area: status badge, time, size; idle, loading and error states
 - [ ] Cancel wired from the panel to the in-flight worker request
-- [ ] Worker tests with the 1.2 test server helper
+- [ ] Worker tests with the #2 test server helper
 - [ ] Log the worker's Node version once and record it in `specs/techstack.md` (techstack risk)
 
 ---
@@ -57,8 +57,8 @@ Panel [Send]
 ---
 
 ## Out of Scope
-- Response body and headers (2.2)
-- Timeout read from Orca Settings (6.1); until then it is fixed at 30000 ms
+- Response body and headers (#4)
+- Timeout read from Orca Settings (#18); until then it is fixed at 30000 ms
 
 ---
 

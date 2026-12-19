@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Create environments and pick the active one
 - **Phase:** Phase 4: Environments and secrets
-- **Depends on:** 3.1
+- **Depends on:** #6
 - **GitHub Issue:** #11
 
 ---
@@ -46,7 +46,7 @@ The active environment is picked under the method select and survives an Orca re
 ## User Flow
 ```
 Request section
-    ├── Environment select → pick environment → Request (preview uses it in 4.2)
+    ├── Environment select → pick environment → Request (preview uses it in #12)
     └── Env tab
             ├── [Add] → name → Env tab
             ├── select environment → edit variables → Env tab
@@ -56,8 +56,8 @@ Request section
 ---
 
 ## Out of Scope
-- `{{var}}` substitution (4.2)
-- Secret variables (4.3)
+- `{{var}}` substitution (#12)
+- Secret variables (#13)
 
 ---
 

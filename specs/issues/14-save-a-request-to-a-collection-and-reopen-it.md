@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Save a request to a collection and reopen it
 - **Phase:** Phase 5: Save and history
-- **Depends on:** 4.1, 3.4, 3.5
+- **Depends on:** #11, #9, #10
 - **GitHub Issue:** #14
 
 ---
@@ -53,8 +53,8 @@ Collections tab
 ---
 
 ## Out of Scope
-- Rename and delete (5.2)
-- Folders (5.3)
+- Rename and delete (#15)
+- Folders (#16)
 
 ---
 

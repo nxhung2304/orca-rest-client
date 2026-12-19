@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Rename and delete requests and collections
 - **Phase:** Phase 5: Save and history
-- **Depends on:** 5.1
+- **Depends on:** #14
 - **GitHub Issue:** #15
 
 ---

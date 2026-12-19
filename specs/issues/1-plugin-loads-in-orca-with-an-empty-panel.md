@@ -43,8 +43,8 @@ This lays down the manifest, the type check and the shared panel–worker contra
 ---
 
 ## Out of Scope
-- Sending any request (2.1)
-- The one-command check script and test server helper (1.2)
+- Sending any request (#3)
+- The one-command check script and test server helper (#2)
 
 ---
 

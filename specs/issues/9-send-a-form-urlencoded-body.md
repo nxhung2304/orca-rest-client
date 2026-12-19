@@ -5,13 +5,13 @@
 ## Metadata
 - **Title:** Send a form-urlencoded body
 - **Phase:** Phase 3: Build the request
-- **Depends on:** 3.1, 3.3
+- **Depends on:** #6, #8
 - **GitHub Issue:** #9
 
 ---
 
 ## Description
-Add a Form body type that edits fields with the shared key/value editor from 3.1 and sends them as `application/x-www-form-urlencoded`.
+Add a Form body type that edits fields with the shared key/value editor from #6 and sends them as `application/x-www-form-urlencoded`.
 
 ---
 

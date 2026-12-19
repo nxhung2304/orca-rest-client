@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Ready for the Orca catalog
 - **Phase:** Phase 6: Settings and publish
-- **Depends on:** 2.3, 4.2, 4.3, 5.2, 6.1
+- **Depends on:** #5, #12, #13, #15, #18
 - **GitHub Issue:** #19
 
 ---
@@ -39,9 +39,9 @@ Every P0 feature must pass first. A listed version can never change, so nothing 
 
 ## Out of Scope
 - Tagging `v0.1.0` and adding the `orca-plugin` GitHub topic (done by the owner, story checklist)
-- Folders (5.3) and history (5.4), which may be cut
+- Folders (#16) and history (#17), which may be cut
 
 ---
 
 ## Notes
-- If 5.3 or 5.4 is merged, the README covers it too
+- If #16 or #17 is merged, the README covers it too

@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Organise requests into folders
 - **Phase:** Phase 5: Save and history
-- **Depends on:** 5.2
+- **Depends on:** #15
 - **GitHub Issue:** #16
 
 ---
@@ -49,4 +49,4 @@ This is the first task to cut if time runs short.
 ---
 
 ## Notes
-- If the stored tree shape changes from 5.1, bump `schemaVersion` and migrate existing data
+- If the stored tree shape changes from #14, bump `schemaVersion` and migrate existing data

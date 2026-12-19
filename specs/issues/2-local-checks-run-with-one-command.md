@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Local checks run with one command
 - **Phase:** Phase 1: Foundation
-- **Depends on:** 1.1
+- **Depends on:** #1
 - **GitHub Issue:** #2
 
 ---
@@ -29,7 +29,7 @@ A local `node:http` test server helper lets later worker tests run against real 
 ## Implementation Checklist
 - [ ] `scripts/release-check.sh` (executable, stops at the first failure)
 - [ ] Test server helper under the test folder, built on `node:http`
-- [ ] Route options: status, headers, body, delay, and a body of a given size (needed by 2.1 and 2.3)
+- [ ] Route options: status, headers, body, delay, and a body of a given size (needed by #3 and #5)
 - [ ] One sample test that sends through the worker to the helper using `mockHost`/`mountWorker`
 - [ ] Add how to run the script to the README
 
@@ -37,7 +37,7 @@ A local `node:http` test server helper lets later worker tests run against real 
 
 ## Out of Scope
 - CI (GitHub Actions)
-- Real request sending in the panel (2.1)
+- Real request sending in the panel (#3)
 
 ---
 
@@ -48,4 +48,4 @@ A local `node:http` test server helper lets later worker tests run against real 
 ---
 
 ## Notes
-- The delay and large-body options exist only so 2.1 (timeout) and 2.3 (5 MB body) can be tested offline
+- The delay and large-body options exist only so #3 (timeout) and #5 (5 MB body) can be tested offline

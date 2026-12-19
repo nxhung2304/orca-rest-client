@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Read response body and headers
 - **Phase:** Phase 2: Send a request and read the response
-- **Depends on:** 2.1
+- **Depends on:** #3
 - **GitHub Issue:** #4
 
 ---
@@ -43,7 +43,7 @@ JSON bodies are pretty-printed; anything else is shown exactly as received.
 ---
 
 ## Out of Scope
-- The 64 KiB display cap, 5 MB limit and Save to file (2.3)
+- The 64 KiB display cap, 5 MB limit and Save to file (#5)
 
 ---
 

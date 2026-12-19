@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Handle large response bodies
 - **Phase:** Phase 2: Send a request and read the response
-- **Depends on:** 2.2
+- **Depends on:** #4
 - **GitHub Issue:** #5
 
 ---
@@ -37,7 +37,7 @@ This also tests the techstack risk that a 5 MB body may not pass through `plugin
 - [ ] Add the cut flag and full body length to the send result in `src/protocol.ts`
 - [ ] Panel shows the first 64 KiB in the code view and a `Callout` when longer
 - [ ] "Save to file" button using `files.saveAs` from the panel
-- [ ] Worker test with the 1.2 helper serving a 6 MB body
+- [ ] Worker test with the #2 helper serving a 6 MB body
 - [ ] Manual 5 MB check in Orca; record the outcome in techstack
 
 ---

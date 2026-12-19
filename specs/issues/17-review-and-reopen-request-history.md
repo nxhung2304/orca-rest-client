@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Review and reopen request history
 - **Phase:** Phase 5: Save and history
-- **Depends on:** 5.1
+- **Depends on:** #14
 - **GitHub Issue:** #17
 
 ---

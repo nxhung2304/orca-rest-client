@@ -5,13 +5,13 @@
 ## Metadata
 - **Title:** Edit request headers
 - **Phase:** Phase 3: Build the request
-- **Depends on:** 3.1
+- **Depends on:** #6
 - **GitHub Issue:** #7
 
 ---
 
 ## Description
-Add the Headers tab using the shared key/value editor from 3.1, with an on/off toggle per row.
+Add the Headers tab using the shared key/value editor from #6, with an on/off toggle per row.
 Only enabled headers are sent.
 
 ---
@@ -35,10 +35,10 @@ Only enabled headers are sent.
 - [ ] Headers tab reusing the shared key/value editor
 - [ ] Pure validation of header names and values
 - [ ] Worker sends only enabled headers
-- [ ] Worker tests with the 1.2 test server echoing received headers
+- [ ] Worker tests with the #2 test server echoing received headers
 
 ---
 
 ## Out of Scope
-- Default headers from Orca Settings (6.1)
-- Authorization from the Auth tab and its override rule (3.5)
+- Default headers from Orca Settings (#18)
+- Authorization from the Auth tab and its override rule (#10)

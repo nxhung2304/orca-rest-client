@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Substitute variables in the request
 - **Phase:** Phase 4: Environments and secrets
-- **Depends on:** 4.1, 3.4, 3.5
+- **Depends on:** #11, #9, #10
 - **GitHub Issue:** #12
 
 ---
@@ -58,4 +58,4 @@ The panel shows the resolved URL and blocks Send when a variable is missing.
 ---
 
 ## Notes
-- Secret values must show as `••••` in the preview; whichever of 4.2 and 4.3 is merged second connects the two
+- Secret values must show as `••••` in the preview; whichever of #12 and #13 is merged second connects the two

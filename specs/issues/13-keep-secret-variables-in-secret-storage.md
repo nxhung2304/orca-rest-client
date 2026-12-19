@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Keep secret variables in secret storage
 - **Phase:** Phase 4: Environments and secrets
-- **Depends on:** 4.1
+- **Depends on:** #11
 - **GitHub Issue:** #13
 
 ---
@@ -44,7 +44,7 @@ When the OS key store is unavailable the panel says so instead of saving the val
 ---
 
 ## Out of Scope
-- History and collections leak checks for their own data (covered in 5.1 and 5.4)
+- History and collections leak checks for their own data (covered in #14 and #17)
 
 ---
 

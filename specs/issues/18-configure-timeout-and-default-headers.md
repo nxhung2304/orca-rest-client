@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Configure timeout and default headers
 - **Phase:** Phase 6: Settings and publish
-- **Depends on:** 3.2
+- **Depends on:** #7
 - **GitHub Issue:** #18
 
 ---
@@ -30,12 +30,12 @@ Add two Orca Settings entries, request timeout and default headers, and use them
 - [ ] `settings:own` and `contributes.settings` entries in the manifest
 - [ ] Worker reads settings at send time, not once at start
 - [ ] Pure parser for the `defaultHeaders` text
-- [ ] Merge default headers at the lowest priority (see 3.5)
-- [ ] Replace the fixed 30000 ms timeout from 2.1
+- [ ] Merge default headers at the lowest priority (see #10)
+- [ ] Replace the fixed 30000 ms timeout from #3
 - [ ] Worker tests
 
 ---
 
 ## Key Decisions
-- **Priority: default headers < Auth tab < Headers rows** — a typed header always wins; proposal, matches 3.5
+- **Priority: default headers < Auth tab < Headers rows** — a typed header always wins; proposal, matches #10
 - **Skip malformed lines** — one bad line should not stop every request; proposal

@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Authenticate with Bearer or Basic
 - **Phase:** Phase 3: Build the request
-- **Depends on:** 3.2
+- **Depends on:** #7
 - **GitHub Issue:** #10
 
 ---
@@ -44,7 +44,7 @@ An Authorization header typed in Headers overrides the Auth tab.
 ## Flow Diagram
 ```
 headers to send =
-    default headers (6.1)          lowest
+    default headers (#18)          lowest
     → Auth tab Authorization
     → enabled Headers rows         highest (same name, any case, replaces)
 ```
@@ -57,4 +57,4 @@ headers to send =
 ---
 
 ## Notes
-- Where default headers from 6.1 sit in this order is a proposal; 6.1 confirms it
+- Where default headers from #18 sit in this order is a proposal; #18 confirms it

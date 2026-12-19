@@ -5,7 +5,7 @@
 ## Metadata
 - **Title:** Send a JSON or raw body
 - **Phase:** Phase 3: Build the request
-- **Depends on:** 2.1
+- **Depends on:** #3
 - **GitHub Issue:** #8
 
 ---
@@ -37,18 +37,18 @@ Invalid JSON is caught before sending, and GET and HEAD never send a body.
 - [ ] Body tab: `RadioGroup` and an 8-row `Textarea`
 - [ ] Pure JSON check returning the error message to show
 - [ ] Worker builds the body and Content-Type, skipping the body for GET and HEAD
-- [ ] Worker tests with the 1.2 test server echoing the request
+- [ ] Worker tests with the #2 test server echoing the request
 
 ---
 
 ## Out of Scope
-- form-urlencoded (3.4)
+- form-urlencoded (#9)
 - Multipart and file upload (after MVP)
 
 ---
 
 ## Key Decisions
-- **Typed Content-Type wins over the automatic one** — same rule as Authorization in 3.5; proposal, the PRD does not say
+- **Typed Content-Type wins over the automatic one** — same rule as Authorization in #10; proposal, the PRD does not say
 
 ---
 
