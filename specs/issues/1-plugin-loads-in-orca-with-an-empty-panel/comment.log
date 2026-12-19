@@ -54,3 +54,6 @@ Notes:
 - tsconfig.json:2 — extends git-ignored `.orca/types/tsconfig.json`, so a fresh clone needs `orca plugin types .` before `tsc`. Source: review-branch, spec-review. Classification: no change needed; `orca plugin types --help` documents exactly this `extends` path, and the one-command check script is out of scope here ("The one-command check script and test server helper (#2)").
 - orca-plugin.json:5-6,19 — `name`, `version`, panel `title` not in spec. Source: spec-review. Classification: no change needed; `orca plugin validate` reports them as required.
 - orca-plugin.json:14-23 — no explicit right-sidebar field. Source: spec-review. Classification: no change needed; `orca plugin --help` says `open` shows "a plugin's panel in Orca's right sidebar", so panels go there by default.
+
+## Changes after review
+- scripts/orca-legacy.sh: backup, its check and restore now skip `*.sock` files. macOS rsync could not recreate Orca's daemon sockets at the long backup path (over the 104-byte socket path limit), so `backup` failed with `mkstempsock: Invalid argument` and test case 3 could not start. Commit 228a037. Checked with a fake data folder at a long path (backup ok, check empty, restore restores data and keeps the socket) and shellcheck. Not yet run against real Orca data.
