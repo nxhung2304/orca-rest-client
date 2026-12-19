@@ -4,7 +4,7 @@
 
 # Testcases: #1 Plugin loads in Orca with an empty panel
 
-Status: all three manual cases are untested.
+Status: case 3 passed. Case 2 passed, the PNG is not attached to the PR yet. Case 1 is partial, the owner has not clicked the other three tabs yet.
 
 ## Already passing (automated, 1.4.314 typings)
 
@@ -50,6 +50,8 @@ Expected: exit code 0.
 3. Run [Read the logs](#read-the-logs).
    Expected: no error lines.
 
+Result 2026-12-19 on commit 66dacec: partial. `dev load` reported already approved, `open` showed the panel, `logs` printed no lines, and the shot showed the four tabs and "No request yet". Not yet checked: clicking Collections, History and Env.
+
 ### 2. 360 px screenshot
 
 1. Run [Take the 360 px screenshot](#take-the-360-px-screenshot).
@@ -57,6 +59,8 @@ Expected: exit code 0.
 2. Open the PNG.
    Expected: four tabs and the empty state are fully visible, nothing clipped.
 3. Attach the PNG to the PR before it leaves draft.
+
+Result 2026-12-19 on commit 66dacec: passed. The 360x823 PNG shows the four tabs and "No request yet" with nothing clipped. Not attached to the PR yet.
 
 ### 3. Loads on the Orca 1.4.248 floor
 
@@ -73,6 +77,8 @@ Expected: exit code 0.
    scripts/orca-legacy.sh restore
    ```
    Expected: `restored ... from ...`.
+
+Result 2026-12-19 on commit 66dacec: passed. The 1.4.248 CLI loaded the plugin (already approved), `open` showed the panel, `logs` printed no lines, and the 360 px shot showed the four tabs and "No request yet". The owner clicked the other three tabs and saw their empty states. The shot is not usable as PR evidence because an Orca dialog covered the panel, so the clean shot comes from case 2. Use the 1.4.248 CLI at `.orca-legacy/Orca-1.4.248/Orca.app/Contents/Resources/bin/orca`, since `orca` on PATH is 1.4.314.
 
 ## Shared commands
 
