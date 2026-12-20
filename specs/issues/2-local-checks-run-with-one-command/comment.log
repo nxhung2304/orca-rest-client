@@ -11,6 +11,7 @@ Notes:
 ## Fix list
 
 Status after round 2 fix: MUST 1-3 fixed (test/fixtures/fetch-worker.ts, test/http-test-server.test.ts); release check passes with 4 tests. Not re-reviewed (review round cap of 2 reached). SHOULD 4 and NIT 5-7 left open.
+SHOULD 4 and NIT 5-7 fixed in commit 4b225b7; release check passes.
 
 ### 1. MUST — Fixture drops the error message
 - **Source:** `review-branch`, `code-review`
