@@ -1,6 +1,6 @@
 ## **Status:**
 - Review: Approved
-- PR: Todo
+- PR: Draft ([#22](https://github.com/nxhung2304/orca-rest-client/pull/22))
 
 ## Metadata
 - **Title:** Local checks run with one command
