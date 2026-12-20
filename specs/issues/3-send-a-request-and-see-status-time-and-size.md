@@ -23,11 +23,11 @@ Network failures show a clear error and the panel stays usable.
 
 ## Acceptance Criteria
 - [x] The method select offers GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
-- [ ] A GET to a URL returning 200 shows a status badge 200 (success tone), time in ms and size in bytes
-- [ ] Status badge tone: 2xx success, 3xx accent, 4xx warning, 5xx and network errors danger
-- [ ] While sending: spinner "Sending ...", a Cancel button, Send disabled; Cancel stops the request
-- [ ] Network down, unknown host and timeout each show a danger callout saying what failed and what to do; the next Send works
-- [ ] Before any send the response area shows "No response yet"
+- [x] A GET to a URL returning 200 shows a status badge 200 (success tone), time in ms and size in bytes
+- [x] Status badge tone: 2xx success, 3xx accent, 4xx warning, 5xx and network errors danger
+- [x] While sending: spinner "Sending ...", a Cancel button, Send disabled; Cancel stops the request
+- [x] Network down, unknown host and timeout each show a danger callout saying what failed and what to do; the next Send works
+- [x] Before any send the response area shows "No response yet"
 - [x] Worker tests against the local server cover 200, 404, 500, timeout and unknown host
 
 ---
@@ -40,7 +40,7 @@ Network failures show a clear error and the panel stays usable.
 - [x] Response area: status badge, time, size; idle, loading and error states
 - [x] Cancel wired from the panel to the in-flight worker request
 - [x] Worker tests with the #2 test server helper
-- [ ] Log the worker's Node version once and record it in `specs/techstack.md` (techstack risk) — log added in `activate`; real value not yet read from Orca, so not recorded
+- [ ] Log the worker's Node version once and record it in `specs/techstack.md` (techstack risk) — log added in `activate`; Orca 1.4.314 runs Node v24.23.0 (plugin log, 2026-12-20, already in `specs/techstack.md`). On Orca 1.4.248 testcases case 7 passed (Node v20.3.0 or later, `AbortSignal.any` present), but the exact version was not reported
 
 ---
 
@@ -65,6 +65,6 @@ Panel [Send]
 ## Notes
 - Size is the decoded body size, not bytes on the wire; redirects are followed automatically
 - Unknown host: built by mapping the fetch cause code `ENOTFOUND` to `unknownHost`.
-- Still to check in real Orca: which cause code the worker logs when the network is down (Wi-Fi off), and whether it needs its own mapping.
+- Checked in real Orca (testcases case 6, passed, 2026-12-20): with Wi-Fi off the mapping holds, so no extra mapping is needed.
 - Cancel: built by passing the panel's `AbortSignal` to `plugin.request`. The worker fetch listens to `context.signal` combined with the timeout.
-- Still to check in real Orca: whether Cancel in the panel actually aborts the worker fetch, or only stops the panel from waiting.
+- Checked in real Orca (testcases case 2, passed, 2026-12-20): Cancel aborts the worker fetch, and the server sees the connection close right away.

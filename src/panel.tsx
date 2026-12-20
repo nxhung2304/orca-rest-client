@@ -123,7 +123,7 @@ function RequestSection() {
 
   return (
     <Box gap="sm">
-      <Box direction="row" align="stretch" gap="xs">
+      <Box direction="row" align="center" gap="xs">
         <Box shrink={false}>
           <Select
             label="Method"
@@ -142,7 +142,14 @@ function RequestSection() {
             onChange={(value) => set(urlAtom, value)}
           />
         </Box>
-        <Button variant="solid" tone="accent" icon="play" disabled={isSending || isUrlEmpty} onPress={sendRequest}>
+        <Button
+          variant="solid"
+          tone="accent"
+          size="md"
+          icon="play"
+          disabled={isSending || isUrlEmpty}
+          onPress={sendRequest}
+        >
           Send
         </Button>
       </Box>

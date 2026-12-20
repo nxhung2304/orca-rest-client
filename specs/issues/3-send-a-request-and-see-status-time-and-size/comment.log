@@ -46,6 +46,7 @@ Notes:
   - Send to a slow server, press Cancel after 1 s, and check whether the server sees the connection close.
   - If the connection closes, no change is needed.
   - If it does not, record "Cancel only stops waiting in the panel" in the spec and take it to the leader. The current API offers no fix on the worker side.
+- **Status:** Resolved, no change needed. Testcases case 2 passed in real Orca (2026-12-20): Cancel aborts the worker fetch.
 
 ### 5. SHOULD — The worker's Node version is not yet recorded in the tech stack doc
 - **Source:** `spec-review` (carried over)
@@ -53,6 +54,7 @@ Notes:
 - **File:** specs/techstack.md
 - **Problem:** The checklist item is half done. `AbortSignal.any` (src/worker.ts:32) needs Node 20.3 or later. That figure is from the Node docs, as cited by the reviewer, and is not checked here.
 - **Fix:** Load the plugin in Orca, read the `worker Node version:` log line, and record the value in `specs/techstack.md`.
+- **Status:** Partly resolved. Orca 1.4.314 runs Node v24.23.0 (plugin log, already in techstack.md). Case 7 passed on 1.4.248, but the exact version was not reported.
 
 ### 6. SHOULD — The unknown-host and network-down mapping is unconfirmed, and network-down is untested
 - **Source:** `spec-review`, `review-branch`
@@ -60,6 +62,7 @@ Notes:
 - **File:** src/worker.ts:5, 24, and test/send-worker.test.ts (unknown host test)
 - **Problem:** Only `ENOTFOUND` is mapped to unknown host. With no connection, or with some DNS resolvers, Node may report `EAI_AGAIN` instead, which shows as "Request failed". The unknown host test depends on the resolver of the machine running it.
 - **Fix:** Verify with Wi-Fi off first: check the cause code logged for `https://example.com` and for `https://nonexistent.invalid`. Add `EAI_AGAIN` only if the real worker reports it.
+- **Status:** Resolved, no change needed. Testcases cases 5 and 6 passed in real Orca (2026-12-20).
 
 ### 7. SHOULD — The Node version log runs before the send handler is registered
 - **Source:** `review-branch`, `spec-review`, `code-review` (round 1)
@@ -84,6 +87,9 @@ Notes:
 - **File:** src/panel.tsx:125, 144
 - **Problem:** design.md says "check each changed screen with `orca plugin check` and `orca plugin shot` at 360 px", and the URL row needs "Send … same height as the inputs". The shot was not taken, because the coder's `orca plugin shot` failed.
 - **Fix:** Take the shot in Orca at 360 px and attach it to the PR.
+- **Status:** Confirmed failing on 2026-12-20 (commit 1ccb2c4 plus uncommitted debug lines). The owner reported it from the real panel. A 360 px `orca plugin shot` shows the URL field about 4 px taller than Method and Send, which are the same height as each other. `align="stretch"` on the row does not stretch the controls inside it. Not fixed yet.
+- **Status (later, same day):** Partly fixed (src/panel.tsx, uncommitted). The row now uses `align="center"` and Send uses `size="md"`. Checked with a 360 px `orca plugin shot`: Send is now the same height as URL, and Method is still about 4 px shorter but centred. Select has no size prop, so the plugin cannot change its height. The check script passes. The owner approved updating design.md: line 12 now says `align="center"` and Send `size="md"`, and a decision-log entry dated 2026-12-20 was added (uncommitted).
+- **Status (after testing):** The owner tested the URL row in real Orca (testcases case 1) on 2026-12-20 and it passed.
 
 ### 10. NIT — The test helper types `method` as `string`
 - **Source:** `review-branch`
