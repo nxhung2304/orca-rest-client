@@ -16,7 +16,7 @@
       {
         "id": "rest-client",
         "title": "Rest Client",
-        "icon": "globe",
+        "icon": "zap",
         "entry": "src/panel.tsx",
         "ui": "components"
       }
