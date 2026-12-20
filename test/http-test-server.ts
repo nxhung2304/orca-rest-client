@@ -53,10 +53,15 @@ export async function startTestServer(routeOptions: RouteOptions = {}): Promise<
 
   return {
     url: `http://${LOOPBACK_HOST}:${port}`,
-    stop: () =>
-      new Promise<void>((resolve, reject) => {
+    stop: () => {
+      if (!server.listening) {
+        return Promise.resolve()
+      }
+
+      return new Promise<void>((resolve, reject) => {
         server.close((error) => (error ? reject(error) : resolve()))
         server.closeAllConnections()
       })
+    }
   }
 }

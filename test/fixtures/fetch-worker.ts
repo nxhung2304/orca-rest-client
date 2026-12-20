@@ -1,5 +1,7 @@
 import type { OrcaWorkerApi } from 'orca/worker'
 
+const UNKNOWN_ERROR_NAME = 'UnknownError'
+
 type FetchInput = { url: string; abortAfterMs?: number }
 
 export default function activate(orca: OrcaWorkerApi): void {
@@ -13,9 +15,11 @@ export default function activate(orca: OrcaWorkerApi): void {
 
       return { status: response.status, contentType: response.headers.get('content-type'), body }
     } catch (error) {
-      const { name, message } = error as Error
+      if (error instanceof Error) {
+        return { error: error.name, message: error.message }
+      }
 
-      return { error: name, message }
+      return { error: UNKNOWN_ERROR_NAME, message: String(error) }
     }
   })
 }

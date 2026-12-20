@@ -43,7 +43,7 @@ test('worker reads a body of the requested size', async () => {
   assert.equal(result.body.length, LARGE_BODY_SIZE_BYTES)
 })
 
-test('client abort ends the request without waiting for the full delay', async () => {
+test('client timeout ends the request without waiting for the full delay', async () => {
   server = await startTestServer({ delayMs: PENDING_DELAY_MS })
   const worker = await mountFetchWorker()
   const startedAt = Date.now()
