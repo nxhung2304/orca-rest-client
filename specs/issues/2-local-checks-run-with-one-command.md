@@ -28,7 +28,7 @@ A local `node:http` test server helper lets later worker tests run against real 
 
 ## Implementation Checklist
 - [ ] `package.json` with `typescript` as the only devDependency (no runtime dependencies) and `node_modules` ignored by Git
-- [ ] `scripts/release-check.sh` (executable, stops at the first failure): runs `npm install` when the local `tsc` is missing, runs `orca plugin types .`, then the local `tsc --noEmit`, `orca plugin test .`, `orca plugin check .`
+- [ ] `scripts/release-check.sh` (executable, stops at the first failure): runs `npm ci` when the local `tsc` is missing, runs `orca plugin types .`, then the local `tsc --noEmit`, `orca plugin test .`, `orca plugin check .`
 - [ ] Test server helper under the test folder, built on `node:http`
 - [ ] Route options: status, headers, body, delay, and a body of a given size (needed by #3 and #5)
 - [ ] Helper stop works when a test fails (closed in teardown, not at the end of the test body), force-closes open connections, and cancels a pending delay when the client aborts
@@ -48,6 +48,9 @@ A local `node:http` test server helper lets later worker tests run against real 
 - **`orca plugin test` over vitest** — no extra dependency
 - **`tsc` from a local devDependency** — there is no global `tsc`, and `npx -p typescript tsc` needs the network when not cached; the script installs it by itself on first run, so it works offline afterwards (decided by the owner after the risk check)
 - **Sample test uses a test-only worker fixture** — the real send handler belongs to #3; #3 replaces the sample with a test of the real handler (decided by the owner after the risk check)
+- **Test files are not type-checked for now** — `tsc` checks `src` only, no `@types/node` (decided by the owner after review)
+- **`npm ci` instead of `npm install`** — the script installs from the committed lockfile without rewriting it (decided by the owner after review)
+- **First run needs internet** — accepted; offline afterwards (decided by the owner after review)
 
 ---
 

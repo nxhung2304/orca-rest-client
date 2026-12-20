@@ -68,6 +68,7 @@ Status after round 2 fix: MUST 1-3 fixed (test/fixtures/fetch-worker.ts, test/ht
 - **File:** tsconfig.json:3 (`"include": ["src"]`), scripts/release-check.sh:26
 - **Question (owner):** Should the script type-check `test/` too? That needs `@types/node` as a second devDependency (the Orca typings have no Node types, so `node:http` fails with TS2591 per the risk check), while the spec says `typescript` is the only devDependency.
 - **If yes:** add `@types/node` and a second tsconfig including `test`, run it as an extra `tsc -p` step.
+- **Resolved:** owner decided A on 2026-12-20; no code change
 
 ## Spec to review
 
@@ -76,12 +77,14 @@ Status after round 2 fix: MUST 1-3 fixed (test/fixtures/fetch-worker.ts, test/ht
 - **File:** scripts/release-check.sh:22
 - **Spec quote:** "runs `npm install` when `node_modules` is missing"
 - **Question:** The spec chose `npm install`, while the lockfile is committed and `npm install` may rewrite it — does `npm install` still hold, or switch to `npm ci`?
+- **Resolved:** owner decided B on 2026-12-20; code changed in the commit that switches the script to `npm ci`
 
 ### First run needs the network (from the previous review)
 - **Source:** `spec-review`
 - **File:** scripts/release-check.sh:21-22
 - **Spec quote:** "the script installs it by itself on first run, so it works offline afterwards (decided by the owner after the risk check)"
 - **Question:** The spec chose "offline after the first install"; the code does exactly that — does "All tests run with the network cable unplugged" still hold with that exception?
+- **Resolved:** owner decided C on 2026-12-20; no code change
 
 ## Out of scope / no change needed
 - scripts/release-check.sh:21 — checks `node_modules/.bin/tsc` instead of the folder · `spec-review` · Round 1 MUST fix on purpose (a partial `node_modules` skipped the install); spec wording updated to match.

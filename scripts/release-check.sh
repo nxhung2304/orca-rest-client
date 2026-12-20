@@ -19,7 +19,7 @@ run_step() {
 cd "$PROJECT_ROOT"
 
 if [[ ! -x node_modules/.bin/tsc ]]; then
-  run_step "npm install" npm install
+  run_step "npm ci" npm ci
 fi
 
 run_step "orca plugin types" orca plugin types .
