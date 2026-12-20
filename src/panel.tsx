@@ -18,6 +18,7 @@ import {
   read,
   set
 } from 'orca'
+import { buildHeaderRows } from './header-rows'
 import { HTTP_METHODS, REQUEST_TIMEOUT_MS } from './protocol'
 import type { HttpMethod, ResponseHeader, SendFailureKind, SendResult } from './protocol'
 import { formatResponseBody } from './response-body'
@@ -91,7 +92,7 @@ function ResponseHeaders(props: { headers: ResponseHeader[] }) {
   return (
     <KeyValue
       label="Response headers"
-      items={props.headers.map((header) => ({ label: header.name, value: header.value, code: true }))}
+      items={buildHeaderRows(props.headers)}
     />
   )
 }
