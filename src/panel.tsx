@@ -3,8 +3,10 @@ import {
   Box,
   Button,
   Callout,
+  CodeView,
   EmptyState,
   Input,
+  KeyValue,
   Select,
   Separator,
   Spinner,
@@ -17,7 +19,8 @@ import {
   set
 } from 'orca'
 import { HTTP_METHODS, REQUEST_TIMEOUT_MS } from './protocol'
-import type { HttpMethod, SendFailureKind, SendResult } from './protocol'
+import type { HttpMethod, ResponseHeader, SendFailureKind, SendResult } from './protocol'
+import { formatResponseBody } from './response-body'
 import { statusTone } from './status-tone'
 
 type ResponseState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'done'; result: SendResult }
@@ -74,6 +77,41 @@ function cancelRequest(): void {
   set(responseAtom, { phase: 'done', result: { ok: false, kind: 'cancelled', message: '' } })
 }
 
+function ResponseBody(props: { bodyText: string; headers: ResponseHeader[] }) {
+  if (props.bodyText === '') {
+    return <EmptyState title="No body" />
+  }
+
+  const { text, isJson } = formatResponseBody(props.bodyText, props.headers)
+
+  return <CodeView label="Response body" code={text} language={isJson ? 'json' : undefined} lineNumbers wrap />
+}
+
+function ResponseHeaders(props: { headers: ResponseHeader[] }) {
+  return (
+    <KeyValue
+      label="Response headers"
+      items={props.headers.map((header) => ({ label: header.name, value: header.value, code: true }))}
+    />
+  )
+}
+
+function ResponseSummary(props: { result: Extract<SendResult, { ok: true }> }) {
+  const { status, timeMs, sizeBytes } = props.result
+
+  return (
+    <Box direction="row" align="center" gap="sm">
+      <Badge tone={statusTone(status)}>{status}</Badge>
+      <Text muted size="sm">
+        {timeMs} ms
+      </Text>
+      <Text muted size="sm">
+        {sizeBytes} bytes
+      </Text>
+    </Box>
+  )
+}
+
 function ResponseArea() {
   const response = read(responseAtom)
 
@@ -105,14 +143,16 @@ function ResponseArea() {
   }
 
   return (
-    <Box direction="row" align="center" gap="sm">
-      <Badge tone={statusTone(result.status)}>{result.status}</Badge>
-      <Text muted size="sm">
-        {result.timeMs} ms
-      </Text>
-      <Text muted size="sm">
-        {result.sizeBytes} bytes
-      </Text>
+    <Box gap="sm">
+      <ResponseSummary result={result} />
+      <Tabs label="Response sections" defaultValue="response">
+        <Tab value="response" label="Response">
+          <ResponseBody bodyText={result.bodyText} headers={result.headers} />
+        </Tab>
+        <Tab value="headers" label="Headers">
+          <ResponseHeaders headers={result.headers} />
+        </Tab>
+      </Tabs>
     </Box>
   )
 }

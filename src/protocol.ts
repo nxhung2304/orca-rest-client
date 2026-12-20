@@ -8,8 +8,17 @@ export type SendInput = { method: HttpMethod; url: string }
 
 export type SendFailureKind = 'network' | 'unknownHost' | 'timeout' | 'cancelled'
 
+export type ResponseHeader = { name: string; value: string }
+
 export type SendResult =
-  | { ok: true; status: number; timeMs: number; sizeBytes: number }
+  | {
+      ok: true
+      status: number
+      timeMs: number
+      sizeBytes: number
+      bodyText: string
+      headers: ResponseHeader[]
+    }
   | { ok: false; kind: SendFailureKind; message: string }
 
 declare module 'orca' {
