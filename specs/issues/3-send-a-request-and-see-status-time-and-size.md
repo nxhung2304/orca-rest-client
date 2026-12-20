@@ -1,6 +1,6 @@
 ## **Status:**
 - Review: Approved
-- PR: Draft ([#23](https://github.com/nxhung2304/orca-rest-client/pull/23))
+- PR: Ready for review ([#23](https://github.com/nxhung2304/orca-rest-client/pull/23))
 
 ## Metadata
 - **Title:** Send a request and see status, time and size
