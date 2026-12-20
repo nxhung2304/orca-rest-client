@@ -4,7 +4,7 @@ Summary: 1 MUST / 1 SHOULD / 3 NIT. 0 based on an assumption. 1 pending confirma
 Findings per source: review-branch 5, code-review 1, spec-review 13 (before merging duplicates).
 Note: the changes were staged, not committed, so review-branch and code-review ran in the branch checkout, where the spec was readable. code-review read this file despite being told not to; it says none of its findings rely on it.
 Note: the GitHub issue has no comments and there is no PR yet.
-Round 1 result: MUST "JSON pretty-print changes values" and MUST "body always decoded as UTF-8" were fixed (staged, uncommitted). Round 2 confirms both: the re-indented output matches standard pretty-printing on nested empties, escapes, unicode, top-level scalars and whitespace, and keeps 20-digit integers, `1.0` and repeated keys.
+Round 1 result: MUST "JSON pretty-print changes values" and MUST "body always decoded as UTF-8" were fixed (commit a505ddc). Round 2 confirms both: the re-indented output matches standard pretty-printing on nested empties, escapes, unicode, top-level scalars and whitespace, and keeps 20-digit integers, `1.0` and repeated keys.
 
 ## Fix list
 
@@ -75,5 +75,5 @@ Round 1 result: MUST "JSON pretty-print changes values" and MUST "body always de
 - Spec status and checklist not ticked — spec-review (a). Updated at the finalize step.
 
 ## Status after round 2
-- MUST 1 (byte-order mark): fixed, staged and uncommitted. Default TextDecoder options now strip the mark. New worker test 'send strips a leading byte-order mark from the body'. 30/30 tests pass. Not re-reviewed, because the review-round cap of 2 was reached.
+- MUST 1 (byte-order mark): fixed in commit a505ddc. Default TextDecoder options now strip the mark. New worker test 'send strips a leading byte-order mark from the body'. 30/30 tests pass. Not re-reviewed, because the review-round cap of 2 was reached.
 - SHOULD 2 and NIT 3–5: left open for the owner.
