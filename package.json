@@ -1,0 +1,7 @@
+{
+  "name": "orca-rest-client",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
