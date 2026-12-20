@@ -96,7 +96,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 1. JSON body is pretty-printed
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the method to GET and the URL to `http://127.0.0.1:8787/json`, then click Send.
    - A green `200` badge appears, with the tabs Response and Headers. Response is selected.
@@ -111,7 +111,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 2. Text body is shown as-is
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/text` and click Send.
    - The Response tab shows `hello`, a new line, then `  plain   text, not changed` with its spaces kept.
@@ -119,7 +119,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 3. JSON label but invalid body
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/bad-json` and click Send.
    - The Response tab shows `{"broken": [1, 2,` exactly as sent.
@@ -127,7 +127,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 4. Empty body
 
-- [ ] Result:
+- [x] Result: passed, 204 and HEAD (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/empty` and click Send.
    - A `204` badge appears and the Response tab shows "No body".
@@ -137,7 +137,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 5. Headers tab and two cookies
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the method to GET, the URL to `http://127.0.0.1:8787/cookies`, and click Send.
 2. Click the Headers tab.
@@ -146,7 +146,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 6. Latin-1 body
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/latin1` and click Send.
    - The Response tab shows `café` with a proper `é`, not a replacement character.
@@ -154,14 +154,14 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 7. Big JSON id is kept
 
-- [ ] Result:
+- [x] Result: passed (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/big-id` and click Send.
    - The Response tab shows `"id": 12345678901234567890`, `"x": 1.0`, and both `"d": 1` and `"d": 2`.
 
 ### 8. Tab selection after a second Send
 
-- [ ] Result:
+- [x] Result: recorded: the tab goes back to Response after the second Send, which confirms the risk (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Send to `http://127.0.0.1:8787/json` and click the Headers tab.
 2. Click Send again and wait for the answer.
@@ -170,17 +170,18 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 9. Header value over 1,024 characters
 
-- [ ] Result:
+- [ ] Result: re-test needed after the fix (code commit b0a29b3): long values are now cut to 1,024 characters ending in `…`.
+- Previous result: failed, as the risk predicted: Orca shows the placeholder "KeyValue is not available in this version of Orca" instead of the header list. The log has no warning, only the worker Node version v24.23.0 (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/long-header` and click Send, then open the Headers tab.
-   - Pass: the headers are listed, including `x-long`.
+   - Pass: the headers are listed, including `x-long`, whose value ends with `…`.
    - Fail: an Orca placeholder replaces the list. Write that down.
 2. Run [Read the logs](#read-the-logs).
    - Write down any warning about the headers list.
 
 ### 10. 70 KB body
 
-- [ ] Result:
+- [x] Result: failed, as the risk predicted: Orca shows a placeholder instead of the body, and the size shows 71680 bytes. The noted text names KeyValue; for the body it should name CodeView, so the exact wording is to confirm (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/big-70k` and click Send.
    - Write down what the Response tab shows: the text, or an Orca placeholder.
@@ -188,7 +189,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 11. 2 MB body
 
-- [ ] Result:
+- [x] Result: failed, as the risk predicted: the panel shows "Request failed". The log has no line explaining the failure, only "worker Node version: v24.23.0" lines (step 2). Not recorded: whether the next Send works (step 3) (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/big-2mb` and click Send.
    - Write down what the panel shows: a result, "Request failed", or a spinner that never ends.

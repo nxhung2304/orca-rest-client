@@ -77,3 +77,6 @@ Round 1 result: MUST "JSON pretty-print changes values" and MUST "body always de
 ## Status after round 2
 - MUST 1 (byte-order mark): fixed in commit a505ddc. Default TextDecoder options now strip the mark. New worker test 'send strips a leading byte-order mark from the body'. 30/30 tests pass. Not re-reviewed, because the review-round cap of 2 was reached.
 - SHOULD 2 and NIT 3–5: left open for the owner.
+
+## Changes after manual testing
+- Case 9 (header over 1,024 characters hid the Headers tab): fixed in code commit b0a29b3 with owner approval. Header names and values are cut to 1,024 characters ending in `…`, and the list keeps at most 200 rows (199 + "More headers"). New tests: header row tests and a panel test that fails without the fix and passes with it (37/37). Not reviewed by review-issue; checked against the code rules. Real-Orca re-test pending.

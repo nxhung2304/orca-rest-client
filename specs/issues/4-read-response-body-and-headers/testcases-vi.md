@@ -1,4 +1,5 @@
 ## Liên quan
+
 - [Issue gốc](../4-read-response-body-and-headers.md)
 - [Rủi ro cần test](./risks.md)
 - [Log review](./comment.log)
@@ -19,6 +20,7 @@ Các case bên dưới chỉ kiểm tra phần cần panel Orca thật.
 ## Trước khi bắt đầu
 
 Cần có:
+
 - Orca 1.4.314 đang mở.
 - Terminal chạy được cả `orca` và `node`.
 - Terminal 1 để chạy lệnh.
@@ -79,24 +81,26 @@ lsof -nP -iTCP:8787 -sTCP:LISTEN -t | xargs kill
 
 Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
-| Route | Trả về |
-|---|---|
-| `/json` | JSON có object lồng nhau, object rỗng và `1.50` |
-| `/text` | Text thường |
-| `/bad-json` | Gắn nhãn JSON nhưng không hợp lệ |
-| `/empty` | 204, không có body |
-| `/cookies` | Hai header `Set-Cookie` |
-| `/latin1` | Text Latin-1 `café` |
-| `/big-id` | JSON có id 20 chữ số, `1.0` và key lặp |
-| `/long-header` | Một header dài 1.500 ký tự |
-| `/big-70k` | Body text 70 KB |
-| `/big-2mb` | Body text 2 MB |
+
+| Route          | Trả về                                          |
+| -------------- | ----------------------------------------------- |
+| `/json`        | JSON có object lồng nhau, object rỗng và `1.50` |
+| `/text`        | Text thường                                     |
+| `/bad-json`    | Gắn nhãn JSON nhưng không hợp lệ                |
+| `/empty`       | 204, không có body                              |
+| `/cookies`     | Hai header `Set-Cookie`                         |
+| `/latin1`      | Text Latin-1 `café`                             |
+| `/big-id`      | JSON có id 20 chữ số, `1.0` và key lặp          |
+| `/long-header` | Một header dài 1.500 ký tự                      |
+| `/big-70k`     | Body text 70 KB                                 |
+| `/big-2mb`     | Body text 2 MB                                  |
+
 
 ## Các case
 
 ### 1. JSON được pretty-print
 
-- [ ] Result:
+- [x] Result:
 
 1. Chọn method GET, nhập URL `http://127.0.0.1:8787/json`, bấm Send.
    - Hiện badge `200` xanh, có hai tab Response và Headers. Tab Response đang được chọn.
@@ -111,15 +115,15 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 2. Body text giữ nguyên
 
-- [ ] Result:
+- [x] Result:
 
 1. Đặt URL `http://127.0.0.1:8787/text` và bấm Send.
-   - Tab Response hiện `hello`, xuống dòng, rồi `  plain   text, not changed` giữ nguyên dấu cách.
+   - Tab Response hiện `hello`, xuống dòng, rồi   `plain   text, not changed` giữ nguyên dấu cách.
    - Không có màu JSON.
 
 ### 3. Nhãn JSON nhưng body sai
 
-- [ ] Result:
+- [x] Result:
 
 1. Đặt URL `http://127.0.0.1:8787/bad-json` và bấm Send.
    - Tab Response hiện `{"broken": [1, 2,` đúng như server gửi.
@@ -127,7 +131,7 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 4. Body rỗng
 
-- [ ] Result:
+- [x] Result:
 
 1. Đặt URL `http://127.0.0.1:8787/empty` và bấm Send.
    - Hiện badge `204` và tab Response hiện "No body".
@@ -137,7 +141,7 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 5. Tab Headers và hai cookie
 
-- [ ] Result:
+- [x] Result:
 
 1. Chọn GET, URL `http://127.0.0.1:8787/cookies`, bấm Send.
 2. Bấm tab Headers.
@@ -146,7 +150,7 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 6. Body Latin-1
 
-- [ ] Result:
+- [x] Result:
 
 1. Đặt URL `http://127.0.0.1:8787/latin1` và bấm Send.
    - Tab Response hiện `café` với `é` đúng, không phải ký tự thay thế.
@@ -154,44 +158,46 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 7. Id JSON lớn được giữ nguyên
 
-- [ ] Result:
+- [x] Result:
 
 1. Đặt URL `http://127.0.0.1:8787/big-id` và bấm Send.
    - Tab Response hiện `"id": 12345678901234567890`, `"x": 1.0`, và cả `"d": 1` lẫn `"d": 2`.
 
 ### 8. Tab được chọn sau lần Send thứ hai
 
-- [ ] Result:
+- [x] Result:
 
 1. Send tới `http://127.0.0.1:8787/json` rồi bấm tab Headers.
 2. Bấm Send lần nữa và đợi kết quả.
-   - Ghi lại tab nào đang được chọn: Response hay Headers.
+   - Ghi lại tab nào đang được chọn: Response hay Headers -&gt; ra Response
    - Cả hai đều chấp nhận được; chỉ để ghi nhận hành vi.
 
 ### 9. Giá trị header dài hơn 1.024 ký tự
 
-- [ ] Result:
+- [ ] Result: cần test lại sau khi sửa (code commit b0a29b3): value dài giờ bị cắt còn 1.024 ký tự, kết thúc bằng `…`.
+- Kết quả trước: fail đúng như rủi ro dự đoán: Orca hiện placeholder thay cho danh sách header, log không có cảnh báo (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Đặt URL `http://127.0.0.1:8787/long-header`, bấm Send, rồi mở tab Headers.
-   - Pass: header được liệt kê, gồm `x-long`.
-   - Fail: Orca hiện placeholder thay cho danh sách. Ghi lại.
+   - Pass: header được liệt kê, gồm `x-long`, value kết thúc bằng `…`.
+   - Fail: Orca hiện placeholder thay cho danh sách. Ghi lại -&gt; ORca ghi "KeyValue is not available in this version of Orca",
 2. Chạy [Read the logs](#read-the-logs).
    - Ghi lại mọi cảnh báo về danh sách header.
+   - Logs: 2026-12-20T08:27:32.653Z info worker Node version: v24.23.0
 
 ### 10. Body 70 KB
 
-- [ ] Result:
+- [x] Result: fail đúng như rủi ro dự đoán: placeholder thay cho body, size `71680 bytes` đúng. Chữ ghi lại là KeyValue, nhưng với body thì đáng ra là CodeView, cần xác nhận lại (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Đặt URL `http://127.0.0.1:8787/big-70k` và bấm Send.
-   - Ghi lại tab Response hiện gì: text, hay placeholder của Orca.
-   - Kích thước hiện `71680 bytes`.
+   - Ghi lại tab Response hiện gì: text, hay placeholder của Orca. -&gt; ORca ghi "KeyValue is not available in this version of Orca",
+   - Kích thước hiện `71680 bytes`:ok
 
 ### 11. Body 2 MB
 
-- [ ] Result:
+- [x] Result: fail đúng như rủi ro dự đoán: hiện "Request failed". Log không có dòng nào giải thích lỗi, chỉ có các dòng "worker Node version: v24.23.0" (bước 2). Chưa ghi bước 3 (Send lại) (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Đặt URL `http://127.0.0.1:8787/big-2mb` và bấm Send.
-   - Ghi lại panel hiện gì: kết quả, "Request failed", hay spinner quay mãi.
+   - Ghi lại panel hiện gì: kết quả, "Request failed", hay spinner quay mãi. -&gt; Request failed
 2. Chạy [Read the logs](#read-the-logs).
    - Ghi lại có dòng log nào giải thích lỗi không.
 3. Send lại tới `http://127.0.0.1:8787/json`.

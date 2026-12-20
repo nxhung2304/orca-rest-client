@@ -49,3 +49,4 @@ JSON bodies are pretty-printed; anything else is shown exactly as received.
 
 ## Key Decisions
 - **JSON detected by `Content-Type`** (`application/json` or `+json`) — a text body that happens to parse as JSON is still shown as-is; proposal, confirm during review
+- **Long headers are cut to fit Orca** — a header name or value over 1,024 characters is cut to 1,024 ending in `…`, and over 200 headers shows the first 199 plus a "More headers: N not shown" row; Orca 1.4.314 replaces the whole list with a placeholder past these limits (owner approved 2026-12-20, after manual case 9 failed)
