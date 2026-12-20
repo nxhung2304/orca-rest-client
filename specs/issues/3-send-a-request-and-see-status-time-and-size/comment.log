@@ -137,12 +137,14 @@ Notes:
 
   Should a fifth kind be added? The leader or spec owner should answer.
 - **If no:** Keep the four kinds.
+- **Status:** Decided by the owner on 2026-12-20: stays as is in #3, and a URL without a scheme plus certificate errors are tracked in #24.
 
 ### The Cancel result shows a neutral "Request cancelled" callout
 - **Source:** `spec-review` (from the previous review)
 - **File:** src/panel.tsx:33, 74, 101
 - **Question:** The spec does not say what Cancel shows. Is the neutral callout right, or should the panel go back to "No response yet"? The leader or spec owner should answer.
 - **If no:** Set the response back to idle in `cancelRequest`.
+- **Status:** Decided by the owner on 2026-12-20: keep "Request cancelled". No code change.
 
 ## Spec to review
 

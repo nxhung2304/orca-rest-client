@@ -68,3 +68,5 @@ Panel [Send]
 - Checked in real Orca (testcases case 6, passed, 2026-12-20): with Wi-Fi off the mapping holds, so no extra mapping is needed.
 - Cancel: built by passing the panel's `AbortSignal` to `plugin.request`. The worker fetch listens to `context.signal` combined with the timeout.
 - Checked in real Orca (testcases case 2, passed, 2026-12-20): Cancel aborts the worker fetch, and the server sees the connection close right away.
+- Decided by the owner (2026-12-20): failures outside the four kinds stay as they are in #3. A URL without a scheme and certificate errors move to #24.
+- Decided by the owner (2026-12-20): after Cancel the panel keeps the neutral "Request cancelled" callout, so the user can see the request did not just fail to send.
