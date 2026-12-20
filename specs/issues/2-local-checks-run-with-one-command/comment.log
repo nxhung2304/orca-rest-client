@@ -1,0 +1,95 @@
+# Review: feature/hung-#2-local-checks-run-with-one-command vs main (round 2)
+
+Summary: 3 MUST / 1 SHOULD / 3 NIT · 0 assumption-based · 1 pending confirmation · 2 spec to review · 5 out of scope / no change needed · findings per source: review-branch 7, code-review 4, spec-review 9.
+
+Notes:
+- Scope: staged changes on top of merge-base c6539c1 (the branch has no commits yet).
+- review-branch and code-review ran in the task worktree because the changes are staged; code-review read this log despite being told not to.
+- No GitHub issue comments and no PR existed at review time.
+- Round 1 MUST items 1-4 (install check, README step list, README Node version, delayed-response test) are fixed in the staged changes.
+
+## Fix list
+
+Status after round 2 fix: MUST 1-3 fixed (test/fixtures/fetch-worker.ts, test/http-test-server.test.ts); release check passes with 4 tests. Not re-reviewed (review round cap of 2 reached). SHOULD 4 and NIT 5-7 left open.
+SHOULD 4 and NIT 5-7 fixed in commit 4b225b7; release check passes.
+
+### 1. MUST — Fixture drops the error message
+- **Source:** `review-branch`, `code-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/fixtures/fetch-worker.ts:16
+- **Problem:** A refused connection returns only `{ error: 'TypeError' }`, so the cause (e.g. ECONNREFUSED) is lost when a test fails.
+- **Fix:** Return `{ error: error.name, message: error.message }` and change the abort test to assert on `result.error` only (sketch, not compiled).
+
+### 2. MUST — Delay test can fail by one millisecond
+- **Source:** `review-branch`, `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/http-test-server.test.ts:68
+- **Problem:** `Date.now() - startedAt >= SHORT_DELAY_MS` compares wall-clock time with a timer that can fire about 1 ms early, so the test can fail now and then.
+- **Fix:** Add a named tolerance (e.g. `TIMER_TOLERANCE_MS = 10`) and assert `elapsed >= SHORT_DELAY_MS - TIMER_TOLERANCE_MS`.
+
+### 3. MUST — Abort test stops the server in the test body
+- **Source:** `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/http-test-server.test.ts:54-55
+- **Problem:** The spec asks for the helper to be "closed in teardown, not at the end of the test body"; the in-body `server.stop()` duplicates `afterEach`, and if it throws, the original assertion error is hidden.
+- **Fix:** Delete the two lines `await server.stop()` and `server = undefined` from the test and rely on `afterEach`.
+
+### 4. SHOULD — `readonly` declared and assigned in one statement
+- **Source:** `code-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** scripts/release-check.sh:4
+- **Problem:** Shellcheck SC2155: a failing command substitution does not stop the script under `set -e`.
+- **Fix:** Assign `PROJECT_ROOT="$(...)"` first, then `readonly PROJECT_ROOT`.
+
+### 5. NIT — Abort test name says "abort" but tests a timeout
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/http-test-server.test.ts:45
+- **Problem:** The fixture uses `AbortSignal.timeout`, so the test checks a client timeout, which is what #3 needs.
+- **Fix:** Rename to "client timeout ends the request without waiting for the full delay".
+
+### 6. NIT — `stop()` fails when called twice
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/http-test-server.ts:55-60
+- **Problem:** A second `stop()` rejects with ERR_SERVER_NOT_RUNNING; no test does this after fix 3.
+- **Fix:** Skip unless a later test needs a manual stop.
+
+### 7. NIT — Unchecked casts in the fixture and tests
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/fixtures/fetch-worker.ts:8,16; test/http-test-server.test.ts:33,68
+- **Problem:** A wrong shape gives `undefined` instead of a clear failure.
+- **Fix:** Use `error instanceof Error ? error.name : 'UnknownError'` in the fixture; leave the test casts.
+
+## Pending confirmation
+
+### Test folder is not type-checked by the `tsc` step (from the previous review)
+- **Source:** `review-branch`, `code-review`
+- **File:** tsconfig.json:3 (`"include": ["src"]`), scripts/release-check.sh:26
+- **Question (owner):** Should the script type-check `test/` too? That needs `@types/node` as a second devDependency (the Orca typings have no Node types, so `node:http` fails with TS2591 per the risk check), while the spec says `typescript` is the only devDependency.
+- **If yes:** add `@types/node` and a second tsconfig including `test`, run it as an extra `tsc -p` step.
+- **Resolved:** owner decided A on 2026-12-20; no code change
+
+## Spec to review
+
+### `npm install` vs `npm ci`
+- **Source:** `review-branch`, `code-review`
+- **File:** scripts/release-check.sh:22
+- **Spec quote:** "runs `npm install` when `node_modules` is missing"
+- **Question:** The spec chose `npm install`, while the lockfile is committed and `npm install` may rewrite it — does `npm install` still hold, or switch to `npm ci`?
+- **Resolved:** owner decided B on 2026-12-20; code changed in the commit that switches the script to `npm ci`
+
+### First run needs the network (from the previous review)
+- **Source:** `spec-review`
+- **File:** scripts/release-check.sh:21-22
+- **Spec quote:** "the script installs it by itself on first run, so it works offline afterwards (decided by the owner after the risk check)"
+- **Question:** The spec chose "offline after the first install"; the code does exactly that — does "All tests run with the network cable unplugged" still hold with that exception?
+- **Resolved:** owner decided C on 2026-12-20; no code change
+
+## Out of scope / no change needed
+- scripts/release-check.sh:21 — checks `node_modules/.bin/tsc` instead of the folder · `spec-review` · Round 1 MUST fix on purpose (a partial `node_modules` skipped the install); spec wording updated to match.
+- test/http-test-server.ts:43-45 — no assertion that the pending delay is cancelled on client abort · `spec-review` · Settled by evidence: a pending 20 s timer keeps the test process alive, and the whole test file finishes in about 0.4 s (release-check run, 4 tests).
+- test/http-test-server.test.ts:61-70 — extra delayed-response test · `spec-review` · Added by round 1 MUST 4 to cover "answer with a chosen ... delay".
+- test/http-test-server.ts, test/fixtures/fetch-worker.ts — defaults (200, empty body), loopback bind, `abortAfterMs`, `contentType` · `spec-review` · Decided by spec: "status, headers, body, delay", "no internet needed", "cancels a pending delay when the client aborts".
+- scripts/release-check.sh:15,30 and package.json:2-3 — step lines, `name`/`private` · `spec-review` · Decided by spec ("names the failing step"); `private` prevents an accidental npm publish.
