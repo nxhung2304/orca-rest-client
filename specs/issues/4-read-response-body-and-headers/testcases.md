@@ -170,7 +170,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 9. Header value over 1,024 characters
 
-- [ ] Result: re-test needed after the fix (code commit b0a29b3): long values are now cut to 1,024 characters ending in `…`.
+- [x] Result: passed after the fix (real Orca 1.4.314, 2026-12-20, code commit b0a29b3): the headers are listed and long values are cut to 1,024 characters ending in `…`.
 - Previous result: failed, as the risk predicted: Orca shows the placeholder "KeyValue is not available in this version of Orca" instead of the header list. The log has no warning, only the worker Node version v24.23.0 (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/long-header` and click Send, then open the Headers tab.

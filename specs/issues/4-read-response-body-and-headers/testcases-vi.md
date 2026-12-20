@@ -174,7 +174,7 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 9. Giá trị header dài hơn 1.024 ký tự
 
-- [ ] Result: cần test lại sau khi sửa (code commit b0a29b3): value dài giờ bị cắt còn 1.024 ký tự, kết thúc bằng `…`.
+- [x] Result: pass sau khi sửa (real Orca 1.4.314, 2026-12-20, code commit b0a29b3): header được liệt kê, value dài bị cắt còn 1.024 ký tự, kết thúc bằng `…`.
 - Kết quả trước: fail đúng như rủi ro dự đoán: Orca hiện placeholder thay cho danh sách header, log không có cảnh báo (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Đặt URL `http://127.0.0.1:8787/long-header`, bấm Send, rồi mở tab Headers.
