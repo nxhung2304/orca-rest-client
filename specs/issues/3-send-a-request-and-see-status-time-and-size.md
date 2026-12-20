@@ -22,25 +22,25 @@ Network failures show a clear error and the panel stays usable.
 ---
 
 ## Acceptance Criteria
-- [ ] The method select offers GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
+- [x] The method select offers GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
 - [ ] A GET to a URL returning 200 shows a status badge 200 (success tone), time in ms and size in bytes
 - [ ] Status badge tone: 2xx success, 3xx accent, 4xx warning, 5xx and network errors danger
 - [ ] While sending: spinner "Sending ...", a Cancel button, Send disabled; Cancel stops the request
 - [ ] Network down, unknown host and timeout each show a danger callout saying what failed and what to do; the next Send works
 - [ ] Before any send the response area shows "No response yet"
-- [ ] Worker tests against the local server cover 200, 404, 500, timeout and unknown host
+- [x] Worker tests against the local server cover 200, 404, 500, timeout and unknown host
 
 ---
 
 ## Implementation Checklist
-- [ ] Send request, result and error types in `src/protocol.ts`
-- [ ] Worker send handler: `fetch` with `AbortSignal.timeout`, measure time and decoded body size
-- [ ] Map fetch failures to error kinds: network, unknown host, timeout, cancelled
-- [ ] Panel URL row per design (method `Select`, URL `Input` filling the row, Send at the right edge)
-- [ ] Response area: status badge, time, size; idle, loading and error states
-- [ ] Cancel wired from the panel to the in-flight worker request
-- [ ] Worker tests with the #2 test server helper
-- [ ] Log the worker's Node version once and record it in `specs/techstack.md` (techstack risk)
+- [x] Send request, result and error types in `src/protocol.ts`
+- [x] Worker send handler: `fetch` with `AbortSignal.timeout`, measure time and decoded body size
+- [x] Map fetch failures to error kinds: network, unknown host, timeout, cancelled
+- [x] Panel URL row per design (method `Select`, URL `Input` filling the row, Send at the right edge)
+- [x] Response area: status badge, time, size; idle, loading and error states
+- [x] Cancel wired from the panel to the in-flight worker request
+- [x] Worker tests with the #2 test server helper
+- [ ] Log the worker's Node version once and record it in `specs/techstack.md` (techstack risk) — log added in `activate`; real value not yet read from Orca, so not recorded
 
 ---
 
@@ -64,5 +64,7 @@ Panel [Send]
 
 ## Notes
 - Size is the decoded body size, not bytes on the wire; redirects are followed automatically
-- How fetch reports "unknown host" vs "network down" (error cause code) is not yet confirmed; check against the real worker before mapping
-- How the panel cancels an in-flight `plugin.request` is not yet confirmed in the Orca API; check before building Cancel
+- Unknown host: built by mapping the fetch cause code `ENOTFOUND` to `unknownHost`.
+- Still to check in real Orca: which cause code the worker logs when the network is down (Wi-Fi off), and whether it needs its own mapping.
+- Cancel: built by passing the panel's `AbortSignal` to `plugin.request`. The worker fetch listens to `context.signal` combined with the timeout.
+- Still to check in real Orca: whether Cancel in the panel actually aborts the worker fetch, or only stops the panel from waiting.

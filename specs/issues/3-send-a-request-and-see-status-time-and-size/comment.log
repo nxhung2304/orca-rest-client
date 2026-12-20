@@ -1,0 +1,171 @@
+# Review — feature/hung-#3-send-a-request-and-see-status-time-and-size vs main (round 2)
+
+Summary: 3 MUST, 6 SHOULD, 5 NIT. Of these, 5 are Assumption, 2 are pending confirmation, 4 are in "Spec to review" and 0 are out of scope. Findings by source (overlaps merged):
+- review-branch: 7
+- code-review: 2
+- spec-review: 13
+
+Notes:
+- All work is staged and not committed. review-branch and code-review ran in the worktree, so they could see the spec, but they were told not to read it.
+- `gh issue view 3` returned nothing with the active gh account, so no leader decisions were read from the issue.
+- There is no PR yet.
+- Round 1 MUST (the full URL in the failure log) was fixed by dropping `input.url`. Round 2 found that the raw error can still carry the URL (item 1).
+
+## Fix list
+
+### 1. MUST — The failure log still writes the URL through the raw error message
+- **Source:** `code-review`, `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/worker.ts:46
+- **Problem:** `console.error('send failed', input.method, error, ...)` logs the whole error object. For a URL that cannot be parsed, Node puts the full URL in the message. code-review ran this in Node: `api.example.com?api_key=SECRET` gives `TypeError: Failed to parse URL from api.example.com?api_key=SECRET`, so the key ends up in the worker log.
+- **Fix:** Log only the error name and the cause code. Sketch, not compiled: `console.error('send failed', input.method, error instanceof Error ? error.name : typeof error, errorCauseCode(error))`. The name and code are enough for the spec's mapping check.
+- **Status:** Fixed in round 2 (staged, not committed). See the round 2 fix note at the end of this file.
+
+### 2. MUST — The checklist ticks contradict the spec Notes
+- **Source:** `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** specs/issues/3-send-a-request-and-see-status-time-and-size.md (Implementation Checklist and Notes)
+- **Problem:** "Map fetch failures to error kinds" and "Cancel wired from the panel to the in-flight worker request" are ticked, but the Notes still say that the cause-code mapping and the way Cancel works are "not yet confirmed". A reader cannot tell what was built and what is still open.
+- **Fix:** Rewrite the two Notes to say what was built (the `ENOTFOUND` mapping, and the panel passing its signal while the worker listens to `context.signal`) and what still needs checking in real Orca. Keep the ticks.
+- **Status:** Fixed in round 2 (staged, not committed).
+
+### 3. MUST — Send is enabled with an empty URL
+- **Source:** `spec-review`, `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/panel.tsx (Send button in `RequestSection`)
+- **Problem:** Pressing Send with an empty URL field makes `fetch` throw. The panel then shows "Request failed — Check your connection and the URL", which sends the user after a network problem that does not exist. Anyone can trigger this today on the first Send.
+- **Fix:** Disable Send when the trimmed URL is empty. Sketch, not compiled: `disabled={isSending || read(urlAtom).trim() === ''}`.
+- **Status:** Fixed in round 2 (staged, not committed).
+
+### 4. SHOULD — Cancel may hide the request without stopping it in the worker
+- **Source:** `spec-review` (carried over from round 1)
+- **Classification:** In scope · Assumption · Diff touches: yes · Related: yes
+- **File:** src/panel.tsx:59, 72-73 and src/worker.ts:32
+- **Problem:** The Orca typings (orca-worker/index.d.ts:41) say the worker's `context.signal` aborts only "when the request times out or its panel closes". So after Cancel, the `fetch` may keep running for up to 30 s, and a PUT or DELETE may still reach the server.
+- **Fix:** Verify in real Orca first:
+  - Send to a slow server, press Cancel after 1 s, and check whether the server sees the connection close.
+  - If the connection closes, no change is needed.
+  - If it does not, record "Cancel only stops waiting in the panel" in the spec and take it to the leader. The current API offers no fix on the worker side.
+
+### 5. SHOULD — The worker's Node version is not yet recorded in the tech stack doc
+- **Source:** `spec-review` (carried over)
+- **Classification:** In scope · Assumption · Diff touches: no (`specs/techstack.md` is not in the diff) · Related: yes
+- **File:** specs/techstack.md
+- **Problem:** The checklist item is half done. `AbortSignal.any` (src/worker.ts:32) needs Node 20.3 or later. That figure is from the Node docs, as cited by the reviewer, and is not checked here.
+- **Fix:** Load the plugin in Orca, read the `worker Node version:` log line, and record the value in `specs/techstack.md`.
+
+### 6. SHOULD — The unknown-host and network-down mapping is unconfirmed, and network-down is untested
+- **Source:** `spec-review`, `review-branch`
+- **Classification:** In scope · Assumption · Diff touches: yes · Related: yes
+- **File:** src/worker.ts:5, 24, and test/send-worker.test.ts (unknown host test)
+- **Problem:** Only `ENOTFOUND` is mapped to unknown host. With no connection, or with some DNS resolvers, Node may report `EAI_AGAIN` instead, which shows as "Request failed". The unknown host test depends on the resolver of the machine running it.
+- **Fix:** Verify with Wi-Fi off first: check the cause code logged for `https://example.com` and for `https://nonexistent.invalid`. Add `EAI_AGAIN` only if the real worker reports it.
+
+### 7. SHOULD — The Node version log runs before the send handler is registered
+- **Source:** `review-branch`, `spec-review`, `code-review` (round 1)
+- **Classification:** In scope · Assumption · Diff touches: yes · Related: yes
+- **File:** src/worker.ts:58-59
+- **Problem:** `globalThis.process.version` is read without a guard before `orca.panels.handle('send', ...)`. If the worker had no `process`, every Send would fail.
+- **Fix:** Verify first. The tech stack says the worker runs on Node, so the risk is low. The cheap fix is to move the two lines after `orca.panels.handle(...)` and use `globalThis.process?.version`.
+
+### 8. SHOULD — Behaviour the spec did not ask for is not written into the spec
+- **Source:** `spec-review` (carried over)
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/panel.tsx:25-26, 42-46, 59
+- **Problem:** These behaviours are in the code but not in the spec or its Flow Diagram:
+  - The panel waits for the host for 35 s.
+  - A host rejection with code `timeout` shows as a timeout, and every other rejection shows as a network error.
+  - The timeout is a parameter, so tests can shorten it.
+- **Fix:** Add one line per behaviour to the spec Notes. No code change.
+
+### 9. SHOULD — The panel has not been checked at 360 px and the Send height is unconfirmed
+- **Source:** `spec-review`
+- **Classification:** In scope · Assumption · Diff touches: yes · Related: yes
+- **File:** src/panel.tsx:125, 144
+- **Problem:** design.md says "check each changed screen with `orca plugin check` and `orca plugin shot` at 360 px", and the URL row needs "Send … same height as the inputs". The shot was not taken, because the coder's `orca plugin shot` failed.
+- **Fix:** Take the shot in Orca at 360 px and attach it to the PR.
+
+### 10. NIT — The test helper types `method` as `string`
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/send-worker.test.ts:24-30
+- **Problem:** A wrong method name still compiles.
+- **Fix:** Type it as `HttpMethod`.
+
+### 11. NIT — The status tone test skips class boundaries
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** test/status-tone.test.ts
+- **Problem:** An off-by-one error at 300, 400 or 500 would still pass.
+- **Fix:** Add asserts for 299, 300, 399, 400, 499 and 500.
+
+### 12. NIT — No panel test for the host timeout code
+- **Source:** `review-branch`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/panel.tsx:33, 42-46
+- **Problem:** The `'timeout'` code is grounded in the orca-services typings, which reject with `timeout`, but no test covers it.
+- **Fix:** Add a test only if the Orca testing API can mount the panel with a mocked `plugin.request`.
+
+### 13. NIT — Mounted test workers are not disposed
+- **Source:** `review-branch`
+- **Classification:** In scope · Assumption · Diff touches: yes · Related: no
+- **File:** test/send-worker.test.ts:23-29
+- **Problem:** Each test mounts a worker and never disposes it. Whether that leaks depends on the `orca/testing` lifecycle, which nobody has checked.
+- **Fix:** If `mountWorker` returns a dispose method, call it in `afterEach`. Otherwise leave it.
+
+### 14. NIT — The worker labels a host timeout or a panel close as "cancelled"
+- **Source:** `spec-review`
+- **Classification:** In scope · Verified · Diff touches: yes · Related: yes
+- **File:** src/worker.ts:15
+- **Problem:** `context.signal` also aborts on host timeout and on panel close. In both cases the panel has already handled the rejection or is gone, so the user never sees the wrong label.
+- **Fix:** No change for now. Revisit when the timeout becomes configurable in #18.
+
+## Pending confirmation
+
+### Failures outside the four error kinds show the network advice
+- **Source:** `spec-review`, `review-branch` (from the previous review)
+- **File:** src/panel.tsx:46, src/worker.ts:13-27
+- **Question:** These failures all show "Request failed — Check your connection and the URL":
+  - Invalid URLs, `ftp://` URLs and TLS errors.
+  - Host errors `unavailable`, `unknown_method` and `action_failed` (orca-services/index.d.ts:64-66).
+
+  Should a fifth kind be added? The leader or spec owner should answer.
+- **If no:** Keep the four kinds.
+
+### The Cancel result shows a neutral "Request cancelled" callout
+- **Source:** `spec-review` (from the previous review)
+- **File:** src/panel.tsx:33, 74, 101
+- **Question:** The spec does not say what Cancel shows. Is the neutral callout right, or should the panel go back to "No response yet"? The leader or spec owner should answer.
+- **If no:** Set the response back to idle in `cancelRequest`.
+
+## Spec to review
+
+### Removing the Node version log
+- **Source:** `review-branch`, `code-review`
+- **File:** src/worker.ts:58-59
+- **Spec:** "Log the worker's Node version once and record it in `specs/techstack.md`".
+- **Question:** The spec chose to log the version. The reviewers see it as debug code. Should it be removed once the version is recorded?
+
+### The `message` field is never shown
+- **Source:** `review-branch`, `spec-review`
+- **File:** src/protocol.ts, src/panel.tsx:98-103
+- **Spec:** Flow Diagram "failure → {kind: …, message}". The acceptance criterion says the callout says "what failed and what to do".
+- **Question:** The spec includes `message`, but the panel shows only fixed text. Should the panel show `message`, or should the field be dropped?
+
+### The timeout advice differs from the design example
+- **Source:** `spec-review`
+- **File:** src/panel.tsx:32
+- **Spec:** Out of Scope "Timeout read from Orca Settings (#18)". The design.md example is "raise the timeout in Settings".
+- **Question:** Keep "Try again later" until #18?
+
+### The whole body is loaded just to count bytes
+- **Source:** `code-review`, `review-branch`
+- **File:** src/worker.ts:37
+- **Spec:** #5 checklist "Worker reads the body as a stream and stops at 5 MB, setting a cut flag".
+- **Question:** The spec moved streaming to #5, but the code shows a multi-GB response can exhaust worker memory before then. Does deferring it to #5 still hold?
+
+## Round 2 fix note
+- Item 1: src/worker.ts:46. The log now writes only the method, the error name and the cause code. The check script passes (12 tests). Staged, not committed.
+- Item 2: the spec Notes now say what was built and what still needs checking in real Orca. The checklist ticks are kept. Staged, not committed.
+- Item 3: src/panel.tsx:122,145. `isUrlEmpty` disables Send when the URL is empty. Staged, not committed.
+- The review cap (2 rounds) is reached, so these fixes did not get a third review. The orchestrator checked them by reading the diff.
