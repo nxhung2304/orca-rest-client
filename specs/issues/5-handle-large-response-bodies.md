@@ -1,6 +1,6 @@
 ## **Status:**
 - Review: Approved
-- PR: Merged ([#26](https://github.com/nxhung2304/orca-rest-client/pull/26))
+- PR: Draft ([#26](https://github.com/nxhung2304/orca-rest-client/pull/26))
 - Plan: Done
 
 ## Metadata
