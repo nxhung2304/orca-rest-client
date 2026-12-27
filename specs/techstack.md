@@ -27,6 +27,8 @@
 ### HTTP (F1, F4, F5, F6, F11)
 - Choice: built-in `fetch`; timeout with `AbortSignal.timeout`; body read as a stream and stopped at 5 MB; `getSetCookie()` for Set-Cookie headers.
 - Display: `CodeView` shows at most 64 KiB, so the panel shows the first 64 KiB and offers the full body (up to 5 MB) through `files.saveAs` (panel only, needs a click).
+- Verified limits: one `plugin.request` answer is at most 1 MiB (Orca plugin docs; a 2 MB body failed in Orca during #4), so a 5 MB body does not pass in one answer. The worker keeps the body per panel and the panel fetches it in base64 parts of at most 512 KiB raw bytes right after the send result.
+- Verified limits (read from Orca 1.4.320, not tried on 1.4.248): `CodeView.code` is at most 65,536 UTF-16 units; `files.saveAs` needs a press within 1 s on a control that has stayed unchanged for 500 ms.
 - Why: least code that meets every acceptance criterion; `fetch` was confirmed to work in the worker.
 - Rejected: `node:http`/`https` (manual gzip, redirects and timeout); axios/undici packages (dependencies).
 
@@ -54,7 +56,7 @@
 - Size shown is the decoded body size, not bytes on the wire; redirects are followed automatically.
 - Secrets fail when `secrets.protection` is `unavailable` (no OS key store); the panel must say so instead of saving the value in plain storage.
 - The repo was renamed before its first listing; the community catalog holds renamed repositories only after they are listed, so this should not apply (guess, high).
-- Test early: storage write/read round trip from the worker, `storage.onDidChange` reaching the panel, a 5 MB body passed from the worker to the panel through `plugin.request` (no documented size limit; guess, medium) and saved with `files.saveAs`.
+- Test early: storage write/read round trip from the worker, `storage.onDidChange` reaching the panel, a 5 MB body fetched by the panel in parts and saved with `files.saveAs` (covered by tests with a mock host; not yet checked by hand in Orca).
 
 ## Open questions
 - Exact behaviour of `components` controls in a narrow sidebar (Table `minWidth`, Tabs) is checked during plan-design.

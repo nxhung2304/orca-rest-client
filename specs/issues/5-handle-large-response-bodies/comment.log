@@ -1,0 +1,65 @@
+# Review #5 — Handle large response bodies (vòng 2)
+
+Tổng: 0 MUST / 3 SHOULD / 2 NIT · 3 dựa trên giả định · 0 chờ xác nhận · 2 cần xem lại spec · 0 ngoài phạm vi.
+Theo nguồn (vòng 2): review-branch 3, code-review 1, spec-review 1. Các SHOULD/NIT vòng 1 còn mở được giữ lại bên dưới.
+
+Ghi chú nguồn:
+- Mọi thay đổi đang ở trạng thái staged, nên review-branch và code-review chạy trên bản checkout chính và nhìn thấy spec.
+- `gh issue view 5` không trả về bình luận nào, và nhánh chưa có PR.
+
+## Đã sửa ở vòng 1
+- MUST 1 — Gửi xong báo thành công nhưng body không được lưu: đã sửa (chưa commit). src/worker.ts gọi `signal.throwIfAborted()` sau khi đọc body, có test timeout lúc đang cancel (release-check 57/57).
+- MUST 2 — Khi chuẩn bị file thất bại, thông báo "đã cắt ở 5 MB" bị mất: đã sửa (chưa commit). `FailedBodyNotice` giữ Callout cắt ở trên Callout danger, câu thân mới, có test panel cho trường hợp vừa cắt vừa thất bại, wireframe màn 5 đã cập nhật. Chưa kiểm trên Orca thật.
+
+---
+
+### 1. SHOULD — Một lần gửi cũ đã Cancel có thể ghi đè body của lần gửi mới hơn (từ vòng 1)
+- **Nguồn:** `review-branch`
+- **Phân loại:** Trong phạm vi · Giả định · Diff có đụng: có · Liên quan: có
+- **File:** src/worker.ts (`createSendHandler`, chỗ `bodyStore.set`)
+- **Vấn đề:** Theo bản Orca 1.4.320 đã cài, Cancel ở panel không làm worker bị abort. Ví dụ: gửi A (chậm), Cancel, rồi gửi B (lớn). Nếu A xong sau B thì A ghi đè body của B, và lúc Save, B báo "Could not prepare the file".
+- **Sửa:** Trước tiên kiểm tra trong Orca thật: dùng một URL chậm, Cancel, rồi Send một URL lớn. Nếu worker có nhận abort thì bỏ qua mục này. Nếu không, ghi `bodyId` mới nhất theo `panel.id` khi handler bắt đầu, và chỉ lưu body khi `bodyId` đó vẫn là mới nhất. Thêm test cho trường hợp lần gửi cũ xong sau lần gửi mới.
+
+### 2. SHOULD — Mọi lỗi lưu file đều báo "Press Save to file again"
+- **Nguồn:** `review-branch` (vòng 1), `spec-review` (vòng 2)
+- **Phân loại:** Trong phạm vi · Giả định · Diff có đụng: có · Liên quan: có
+- **File:** src/panel.tsx:157-161 (câu báo ở :51)
+- **Vấn đề:** Plan chỉ dùng câu này cho trường hợp Orca từ chối lần bấm. Nhưng code hiện câu này cho mọi lỗi của `files.saveAs` (`action_failed`, `unavailable`, `too_large`), và với các lỗi đó bấm lại cũng không được. Chưa rõ Orca có thật sự trả các mã này sau khi đã mở hộp thoại lưu hay không.
+- **Sửa:** Chỉ hiện câu bấm lại khi mã lỗi là lần bấm bị từ chối, các mã khác hiện "Could not save the file". Có thể làm luôn vì sửa nhỏ, không cần chờ kiểm tra.
+
+### 3. SHOULD — Thử lại lượt xin phần mà không xem cờ `retryable`
+- **Nguồn:** `code-review`
+- **Phân loại:** Trong phạm vi · Giả định · Diff có đụng: có · Liên quan: có
+- **File:** src/panel.tsx:79-98 (`fetchBodyPart`)
+- **Vấn đề:** Mọi lỗi khác `conflict` đều được thử lại ngay, kể cả lỗi không bao giờ thành công khi thử lại (`not_permitted`), và cả `rate_limited` mà không chờ. `HostError` đã có sẵn `retryable` và `retryAfterMs` (.orca/types/orca/index.d.ts:80). Chưa rõ Orca có giới hạn tần suất khi xin 10 phần liên tiếp hay không.
+- **Sửa:** Chỉ thử lại khi `retryable` đúng, và chờ `retryAfterMs` (nếu có) trước lần thử sau, dừng chờ khi `signal` bị abort.
+
+### 4. NIT — Dựng lại khung xem JSON ở mỗi lần render
+- **Nguồn:** `review-branch`
+- **Phân loại:** Trong phạm vi · Đã xác minh · Diff có đụng: có · Liên quan: có
+- **File:** src/panel.tsx (`needsFullBody`, `ResponseBody`)
+- **Vấn đề:** `buildResponseView` parse và thụt lề lại JSON hai lần cho mỗi kết quả, rồi lặp lại ở mỗi lần render. Với JSON 64.000 ký tự có cấu trúc xấu nhất, một lần tốn khoảng 130 ms (đo trên Node, chưa đo trong Orca).
+- **Sửa:** Tính khung xem một lần cho mỗi kết quả rồi dùng lại ở cả hai chỗ.
+
+### 5. NIT — src/panel.tsx dài 403 dòng
+- **Nguồn:** `review-branch`
+- **Phân loại:** Trong phạm vi · Đã xác minh · Diff có đụng: có · Liên quan: có
+- **File:** src/panel.tsx
+- **Vấn đề:** File vượt mốc 300–400 dòng trong clean-code.md, chủ yếu vì phần xin và lưu file mới thêm.
+- **Sửa:** Chuyển `fetchBodyPart`, `writeBase64` và `fetchFullBody` sang một module riêng. Việc tách file cần chủ dự án duyệt.
+
+---
+
+## Spec cần xem lại
+
+### Body đã lưu trong worker không bao giờ được giải phóng
+- **Nguồn:** `review-branch`
+- **File:** src/worker.ts (`bodyStore`)
+- **Spec/plan:** R4 đã được chấp nhận: "A closed panel's copy stays in the worker until the worker stops."
+- **Câu hỏi:** Plan chọn giữ bản sao cho tới khi worker dừng, còn code lưu cả body nhỏ mà panel không bao giờ xin. R4 vẫn đúng chứ?
+
+### Khi lỗi xin phần, chỉ cho cách "Press Send again"
+- **Nguồn:** `review-branch`
+- **File:** src/panel.tsx (`FailedBodyNotice`)
+- **Spec/plan:** Plan R2 viết: "Vẫn lỗi → Callout danger 'Could not prepare the file. Press Send again, then save.'"
+- **Câu hỏi:** Plan chọn bắt Send lại sau 2 lần thử lại, còn code cho thấy với POST làm vậy sẽ gọi server thêm lần nữa, trong khi worker có thể vẫn đang giữ body. Có cần thêm nút "chỉ xin lại phần" khi lỗi không phải "body không còn" không?

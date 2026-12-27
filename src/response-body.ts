@@ -1,9 +1,16 @@
+import { MAX_VIEW_LENGTH } from './protocol'
 import type { ResponseHeader } from './protocol'
 
 const JSON_INDENT_SPACES = 2
 const CONTENT_TYPE_HEADER = 'content-type'
 const JSON_MEDIA_TYPE = 'application/json'
 const JSON_SUFFIX = '+json'
+const TEXT_TYPE_PREFIX = 'text/'
+const JSON_FILE_NAME = 'response.json'
+const TEXT_FILE_NAME = 'response.txt'
+const DEFAULT_FILE_NAME = 'response'
+const HIGH_SURROGATE_MIN = 0xd800
+const HIGH_SURROGATE_MAX = 0xdbff
 const WHITESPACE_PATTERN = /\s/
 const OPENING_BRACKETS = '{['
 const CLOSING_BRACKETS = '}]'
@@ -13,14 +20,18 @@ const KEY_COLON_SEPARATOR = ': '
 
 export type FormattedBody = { text: string; isJson: boolean }
 
-function isJsonMediaType(headers: readonly ResponseHeader[]): boolean {
+export type CutText = { text: string; isCut: boolean }
+
+export type ResponseView = FormattedBody & { isCut: boolean }
+
+function mediaTypeOf(headers: readonly ResponseHeader[]): string {
   const contentType = headers.find((header) => header.name.toLowerCase() === CONTENT_TYPE_HEADER)
 
-  if (!contentType) {
-    return false
-  }
+  return contentType ? contentType.value.split(';')[0].trim().toLowerCase() : ''
+}
 
-  const mediaType = contentType.value.split(';')[0].trim().toLowerCase()
+function isJsonMediaType(headers: readonly ResponseHeader[]): boolean {
+  const mediaType = mediaTypeOf(headers)
 
   return mediaType === JSON_MEDIA_TYPE || mediaType.endsWith(JSON_SUFFIX)
 }
@@ -107,4 +118,39 @@ export function formatResponseBody(bodyText: string, headers: readonly ResponseH
   } catch {
     return { text: bodyText, isJson: false }
   }
+}
+
+export function cutToView(text: string): CutText {
+  if (text.length <= MAX_VIEW_LENGTH) {
+    return { text, isCut: false }
+  }
+
+  const lastKeptCode = text.charCodeAt(MAX_VIEW_LENGTH - 1)
+  const isSplittingPair = lastKeptCode >= HIGH_SURROGATE_MIN && lastKeptCode <= HIGH_SURROGATE_MAX
+  const cutLength = isSplittingPair ? MAX_VIEW_LENGTH - 1 : MAX_VIEW_LENGTH
+
+  return { text: text.slice(0, cutLength), isCut: true }
+}
+
+export function buildResponseView(
+  bodyText: string,
+  headers: readonly ResponseHeader[],
+  isViewCut: boolean
+): ResponseView {
+  if (isViewCut) {
+    return { text: bodyText, isJson: false, isCut: true }
+  }
+
+  const formatted = formatResponseBody(bodyText, headers)
+  const shownText = cutToView(formatted.text)
+
+  return shownText.isCut ? { ...shownText, isJson: false } : { ...formatted, isCut: false }
+}
+
+export function suggestedFileName(headers: readonly ResponseHeader[]): string {
+  if (isJsonMediaType(headers)) {
+    return JSON_FILE_NAME
+  }
+
+  return mediaTypeOf(headers).startsWith(TEXT_TYPE_PREFIX) ? TEXT_FILE_NAME : DEFAULT_FILE_NAME
 }

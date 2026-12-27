@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>#5 Large response bodies — wireframe</title>
+<style>
+  :root { --bg:#1e1f22; --panel:#2b2d30; --line:#3c3f44; --text:#dfe1e5; --muted:#8c8f94;
+          --accent:#3d7bf5; --success:#2f9e44; --warning:#e8a33d; --neutral:#5c6066; --code:#232427; }
+  body { margin:0; padding:24px; background:#141517; color:var(--text); font:13px/1.45 -apple-system, system-ui, sans-serif; }
+  h1 { font-size:16px; margin:0 0 4px; } p.note { color:var(--muted); margin:0 0 20px; max-width:1200px; }
+  .grid { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start; }
+  .frame { width:360px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .frame h2 { font-size:12px; font-weight:600; color:var(--muted); margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .badge { padding:1px 8px; border-radius:10px; font-weight:600; font-size:12px; background:var(--success); color:#fff; }
+  .muted { color:var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:14px; border-bottom:1px solid var(--line); margin:10px 0 8px; }
+  .tab { padding:4px 0; color:var(--muted); } .tab.on { color:var(--text); border-bottom:2px solid var(--accent); }
+  .callout { border:1px solid var(--line); border-left:3px solid var(--neutral); border-radius:6px; padding:8px 10px; margin-bottom:8px; background:#26282b; }
+  .callout.warning { border-left-color:var(--warning); }
+  .callout.danger { border-left-color:#e03131; }
+  .callout b { display:block; margin-bottom:2px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--text); font:inherit; }
+  .btn[disabled] { opacity:.5; }
+  .code { background:var(--code); border:1px solid var(--line); border-radius:6px; padding:8px; font:12px/1.5 ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; height:150px; overflow:hidden; position:relative; }
+  .code .ln { color:var(--muted); margin-right:8px; }
+  .code::after { content:"…"; position:absolute; bottom:4px; right:8px; color:var(--muted); }
+  .ico { width:13px; height:13px; }
+  .warn-text { color:var(--warning); font-size:12px; margin-top:6px; }
+  .legend { margin-top:8px; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<h1>#5 Handle large response bodies — Response tab at 360 px</h1>
+<p class="note">Wireframe only. Orca draws the real controls with its own theme (design.md: no colors or CSS in the plugin); colors here only show which Callout tone is used. Uses the chosen answers in implement.md (approved) (Q1 A: full body fetched in parts; Q2 A: pretty-print only a body that fits the view, then cut). Texts are proposals.</p>
+
+<div class="grid">
+
+  <div class="frame" id="s1">
+    <h2>1. Body fits the view</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">84 ms</span><span class="muted">2048 bytes</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="code"><span class="ln">1</span>{
+<span class="ln">2</span>  "id": 1,
+<span class="ln">3</span>  "name": "same as #4"
+<span class="ln">4</span>}</div>
+    <div class="legend">Unchanged from #4: no Callout, no Save button.</div>
+  </div>
+
+  <div class="frame" id="s2">
+    <h2>2. Longer than the view, full body still loading</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">910 ms</span><span class="muted">3145728 bytes</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="callout">
+      <b>Showing the start of the body</b>
+      The view shows the first 65536 characters of 3145728 bytes. Save it to a file to see all of it.
+      <div><button class="btn" disabled><svg class="ico" viewBox="0 0 16 16" aria-label="download icon"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Preparing file ...</button></div>
+    </div>
+    <div class="code"><span class="ln">1</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+<span class="ln">2</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+    <div class="legend">Callout tone neutral. Button <code>icon="download"</code>, disabled until every part has arrived (Q1 A). When it turns into "Save to file", Orca counts a press only after the button has stayed the same for 0.5 s (see 6).</div>
+  </div>
+
+  <div class="frame" id="s3">
+    <h2>3. Longer than the view, ready to save</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">910 ms</span><span class="muted">3145728 bytes</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="callout">
+      <b>Showing the start of the body</b>
+      The view shows the first 65536 characters of 3145728 bytes. Save it to a file to see all of it.
+      <div><button class="btn"><svg class="ico" viewBox="0 0 16 16" aria-label="download icon"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Save to file</button></div>
+    </div>
+    <div class="code"><span class="ln">1</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+<span class="ln">2</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+    <div class="legend">Click opens Orca's save dialog; nothing opens before the click.</div>
+  </div>
+
+  <div class="frame" id="s4">
+    <h2>4. Over 5 MB: cut at 5 MB</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">1630 ms</span><span class="muted">5242880 bytes (cut)</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="callout warning">
+      <b>Body cut at 5 MB</b>
+      The server sent more than 5 MB. Only the first 5 MB was kept; the view shows the first 65536 characters.
+      <div><button class="btn"><svg class="ico" viewBox="0 0 16 16" aria-label="download icon"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Save to file</button></div>
+    </div>
+    <div class="code"><span class="ln">1</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+    <div class="legend">Callout tone warning: data was lost. One Callout covers both cuts.</div>
+  </div>
+
+  <div class="frame" id="s5">
+    <h2>5. Full body no longer available</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">910 ms</span><span class="muted">5242880 bytes (cut)</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="callout warning">
+      <b>Body cut at 5 MB</b>
+      The server sent more than 5 MB. Only the first 5 MB was kept; the view shows the first 65536 characters.
+    </div>
+    <div class="callout danger">
+      <b>Could not prepare the file</b>
+      Could not fetch the full body. Press Send again, then save.
+    </div>
+    <div class="code"><span class="ln">1</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+    <div class="legend">When the worker restarted, or a part still failed after 2 retries (R2). The view keeps the start of the body. The warning Callout shows only when the body was cut at 5 MB.</div>
+  </div>
+
+  <div class="frame" id="s6">
+    <h2>6. Save refused by Orca</h2>
+    <div class="row"><span class="badge">200</span><span class="muted">910 ms</span><span class="muted">3145728 bytes</span></div>
+    <div class="tabs"><span class="tab on">Response</span><span class="tab">Headers</span></div>
+    <div class="callout">
+      <b>Showing the start of the body</b>
+      The view shows the first 65536 characters of 3145728 bytes. Save it to a file to see all of it.
+      <div><button class="btn"><svg class="ico" viewBox="0 0 16 16" aria-label="download icon"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Save to file</button></div>
+      <div class="warn-text">Orca did not open the save dialog. Press Save to file again.</div>
+    </div>
+    <div class="code"><span class="ln">1</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</div>
+    <div class="legend">Pressed right after the button appeared (R1). The button keeps the same label so the next press counts; the hint is <code>Text tone="warning"</code>. Pressing again opens the save dialog as in 3.</div>
+  </div>
+
+</div>
+</body>
+</html>
