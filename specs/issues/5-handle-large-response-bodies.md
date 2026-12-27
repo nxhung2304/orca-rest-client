@@ -1,6 +1,7 @@
 ## **Status:**
 - Review: Approved
-- PR: Todo
+- PR: Merged ([#26](https://github.com/nxhung2304/orca-rest-client/pull/26))
+- Plan: Done
 
 ## Metadata
 - **Title:** Handle large response bodies
