@@ -24,7 +24,7 @@ You need:
 - Terminal 1 for commands.
 - Terminal 2 for the test server.
 
-The test server `scripts/debug-response-server.mjs` is temporary debug code. It lives only in the worktree and is not in the PR. The plugin code itself is committed, so the plugin only has to be reloaded from the worktree folder to take effect. The server needs no restart between cases.
+The test server `scripts/debug-response-server.mjs` is temporary debug code. It lives only in the worktree and is not in the PR. The plugin code itself is committed, so the plugin only has to be reloaded from the worktree folder to take effect. The server needs no restart between cases. It was removed after testing (2026-12-27); to re-run these cases, the server must be written again.
 
 ## Setup (once)
 

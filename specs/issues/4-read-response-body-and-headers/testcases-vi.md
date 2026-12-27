@@ -26,7 +26,7 @@ Cần có:
 - Terminal 1 để chạy lệnh.
 - Terminal 2 cho server test.
 
-Server test `scripts/debug-response-server.mjs` là code debug tạm. Nó chỉ nằm trong worktree, không có trong PR. Code plugin đã commit, nên chỉ cần reload plugin từ thư mục worktree là có hiệu lực. Không cần restart server giữa các case.
+Server test `scripts/debug-response-server.mjs` là code debug tạm. Nó chỉ nằm trong worktree, không có trong PR. Code plugin đã commit, nên chỉ cần reload plugin từ thư mục worktree là có hiệu lực. Không cần restart server giữa các case. Đã xoá sau khi test (2026-12-27); muốn chạy lại các case này phải viết lại server.
 
 ## Setup (một lần)
 

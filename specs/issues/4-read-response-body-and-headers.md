@@ -1,6 +1,6 @@
 ## **Status:**
 - Review: Approved
-- PR: Draft ([#25](https://github.com/nxhung2304/orca-rest-client/pull/25))
+- PR: Ready for review ([#25](https://github.com/nxhung2304/orca-rest-client/pull/25))
 
 ## Metadata
 - **Title:** Read response body and headers
