@@ -1,14 +1,24 @@
 import type { OrcaWorkerApi, PanelRequestContext } from 'orca/worker'
 import { REQUEST_TIMEOUT_MS } from './protocol'
-import type { SendFailureKind, SendInput, SendResult } from './protocol'
+import type { ResponseHeader, SendFailureKind, SendInput, SendResult } from './protocol'
 
 const UNKNOWN_HOST_ERROR_CODE = 'ENOTFOUND'
 const TIMEOUT_ERROR_NAME = 'TimeoutError'
+const CONTENT_TYPE_HEADER = 'content-type'
+const CHARSET_PATTERN = /;\s*charset\s*=\s*"?([^";\s]+)"?/i
+const DEFAULT_CHARSET = 'utf-8'
 
 function errorCauseCode(error: unknown): string | undefined {
   const cause = (error as { cause?: { code?: string } } | undefined)?.cause
 
   return cause?.code
+}
+
+function collectHeaders(headers: Headers): ResponseHeader[] {
+  const collected: ResponseHeader[] = []
+  headers.forEach((value, name) => collected.push({ name, value }))
+
+  return collected
 }
 
 function failureKind(error: unknown, context: PanelRequestContext): SendFailureKind {
@@ -27,6 +37,20 @@ function failureKind(error: unknown, context: PanelRequestContext): SendFailureK
   return 'network'
 }
 
+function charsetOf(contentType: string | null): string {
+  const charsetMatch = contentType?.match(CHARSET_PATTERN)
+
+  return charsetMatch ? charsetMatch[1] : DEFAULT_CHARSET
+}
+
+function decodeBody(body: ArrayBuffer, contentType: string | null): string {
+  try {
+    return new TextDecoder(charsetOf(contentType)).decode(body)
+  } catch {
+    return new TextDecoder(DEFAULT_CHARSET).decode(body)
+  }
+}
+
 export function createSendHandler(timeoutMs: number) {
   return async (input: SendInput, context: PanelRequestContext): Promise<SendResult> => {
     const signal = AbortSignal.any([context.signal, AbortSignal.timeout(timeoutMs)])
@@ -40,7 +64,9 @@ export function createSendHandler(timeoutMs: number) {
         ok: true,
         status: response.status,
         timeMs: Math.round(performance.now() - startedAt),
-        sizeBytes: body.byteLength
+        sizeBytes: body.byteLength,
+        bodyText: decodeBody(body, response.headers.get(CONTENT_TYPE_HEADER)),
+        headers: collectHeaders(response.headers)
       }
     } catch (error) {
       console.error(

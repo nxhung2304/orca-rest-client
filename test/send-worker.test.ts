@@ -107,3 +107,71 @@ test('send reports a network failure when nothing listens on the port', async ()
 
   assert.equal(result.kind, 'network')
 })
+
+test('send returns a JSON body and its headers', async () => {
+  const jsonBody = '{"name":"orca"}'
+  server = await startTestServer({ headers: { 'Content-Type': 'application/json' }, body: jsonBody })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, jsonBody)
+  assert.ok(result.headers.some((header) => header.name === 'content-type' && header.value === 'application/json'))
+})
+
+test('send strips a leading byte-order mark from the body', async () => {
+  const bodyWithByteOrderMark = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from('{}')])
+  server = await startTestServer({ headers: { 'Content-Type': 'application/json' }, body: bodyWithByteOrderMark })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, '{}')
+})
+
+test('send returns a text body as received', async () => {
+  const textBody = 'plain héllo'
+  server = await startTestServer({ headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: textBody })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, textBody)
+})
+
+test('send decodes the body with the charset from Content-Type', async () => {
+  const latin1Bytes = Buffer.from('café', 'latin1')
+  server = await startTestServer({ headers: { 'Content-Type': 'text/plain; charset=iso-8859-1' }, body: latin1Bytes })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, 'café')
+  assert.equal(result.sizeBytes, latin1Bytes.byteLength)
+})
+
+test('send decodes the body as UTF-8 when the charset is unknown', async () => {
+  const textBody = 'plain héllo'
+  server = await startTestServer({ headers: { 'Content-Type': 'text/plain; charset=not-a-charset' }, body: textBody })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, textBody)
+})
+
+test('send returns an empty body for a 204', async () => {
+  server = await startTestServer({ status: 204 })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  assert.equal(result.bodyText, '')
+  assert.equal(result.sizeBytes, 0)
+})
+
+test('send lists each Set-Cookie header as its own entry', async () => {
+  server = await startTestServer({ headers: { 'Set-Cookie': ['first=1', 'second=2'] } })
+
+  const result = assertSuccess(await send(sendWorker, 'GET', server.url))
+
+  const cookieValues = result.headers
+    .filter((header) => header.name === 'set-cookie')
+    .map((header) => header.value)
+
+  assert.deepEqual(cookieValues, ['first=1', 'second=2'])
+})

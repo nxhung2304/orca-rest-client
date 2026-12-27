@@ -9,8 +9,8 @@ const FILLER_CHARACTER = 'x'
 
 export type RouteOptions = {
   status?: number
-  headers?: Record<string, string>
-  body?: string
+  headers?: Record<string, string | string[]>
+  body?: string | Buffer
   bodySizeBytes?: number
   delayMs?: number
 }
@@ -20,7 +20,7 @@ export type TestServer = {
   stop: () => Promise<void>
 }
 
-function buildBody(routeOptions: RouteOptions): string {
+function buildBody(routeOptions: RouteOptions): string | Buffer {
   if (routeOptions.bodySizeBytes !== undefined) {
     return FILLER_CHARACTER.repeat(routeOptions.bodySizeBytes)
   }
