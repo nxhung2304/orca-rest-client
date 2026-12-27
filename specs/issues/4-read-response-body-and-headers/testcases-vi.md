@@ -194,7 +194,7 @@ Base URL: `http://127.0.0.1:8787`. Mỗi case dùng một route.
 
 ### 11. Body 2 MB
 
-- [x] Result: fail đúng như rủi ro dự đoán: hiện "Request failed". Log không có dòng nào giải thích lỗi, chỉ có các dòng "worker Node version: v24.23.0" (bước 2). Chưa ghi bước 3 (Send lại) (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
+- [x] Result: fail đúng như rủi ro dự đoán: hiện "Request failed". Log không có dòng nào giải thích lỗi, chỉ có các dòng "worker Node version: v24.23.0" (bước 2). Bước 3 pass: Send lại sau lỗi vẫn chạy (real Orca 1.4.314, 2026-12-27, code commit b0a29b3). Lỗi ở bước 1-2 là dự kiến cho tới khi #5 thêm giới hạn kích thước (2026-12-20, code commit a505ddc).
 
 1. Đặt URL `http://127.0.0.1:8787/big-2mb` và bấm Send.
    - Ghi lại panel hiện gì: kết quả, "Request failed", hay spinner quay mãi. -&gt; Request failed

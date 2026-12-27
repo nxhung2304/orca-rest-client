@@ -189,7 +189,7 @@ Base URL: `http://127.0.0.1:8787`. Each case uses one route.
 
 ### 11. 2 MB body
 
-- [x] Result: failed, as the risk predicted: the panel shows "Request failed". The log has no line explaining the failure, only "worker Node version: v24.23.0" lines (step 2). Not recorded: whether the next Send works (step 3) (real Orca 1.4.314, 2026-12-20, code commit a505ddc).
+- [x] Result: failed, as the risk predicted: the panel shows "Request failed". The log has no line explaining the failure, only "worker Node version: v24.23.0" lines (step 2). The next Send works after the failure (step 3, real Orca 1.4.314, 2026-12-27, code commit b0a29b3). The failure itself is expected until #5 adds the size caps (steps 1-2: real Orca 1.4.314, 2026-12-20, code commit a505ddc).
 
 1. Set the URL to `http://127.0.0.1:8787/big-2mb` and click Send.
    - Write down what the panel shows: a result, "Request failed", or a spinner that never ends.
